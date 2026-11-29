@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>Tinos Vokabeltrainer</title>
+<title>Vokabeltrainer 5c</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -372,6 +372,11 @@
   .wl-phase{ font-size:11px; font-weight:800; color:var(--ink-soft); min-width:28px; text-align:right; }
   .wl-phase.started{ color: var(--amber-text); }
   .wl-phase.done{ color: var(--good); }
+  .settings-btn{ padding:4px 9px; }
+  .set-row{ padding:12px 0 4px; }
+  .set-label{ font-weight:800; color:var(--ink); font-size:15px; margin-bottom:8px; }
+  .set-help{ font-size:12px; color:var(--ink-soft); line-height:1.5; margin:8px 0 0; }
+  #settings-overlay .seg{ background:#fff; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); }
   .test-item .given{ font-size:12px; color:var(--bad); font-weight:700; margin-top:2px; }
   .test-item.close .given{ color: var(--amber-text); }
   .speak-btn{ border:none; background:#fff; border-radius:50%; width:46px; height:46px;
@@ -402,9 +407,10 @@
 <div class="lang-switch" id="lang-switch">
     <button class="lang-btn" id="lang-btn-de" data-lang="de">DE</button>
     <button class="lang-btn" id="lang-btn-en" data-lang="en">EN</button>
+    <button class="lang-btn settings-btn" id="settings-btn" aria-label="Einstellungen">⚙️</button>
   </div>
-  <div class="eyebrow" id="txt-eyebrow">Englisch Vokabelheft</div>
-  <h1 class="title" id="txt-title">Tinos Vokabeltrainer</h1>
+  <div class="eyebrow" id="txt-eyebrow">Englisch · Green Line 1 · 2026/27</div>
+  <h1 class="title" id="txt-title">Vokabeltrainer 5c</h1>
 
   <!-- HOME -->
   <div id="screen-home">
@@ -482,6 +488,23 @@
       <div class="action-row">
         <button class="btn btn-ghost" id="retry-mistakes"><span id="txt-retry-btn">Fehler üben</span></button>
         <button class="btn btn-primary" id="back-home"><span id="txt-backhome-btn">Zur Übersicht</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EINSTELLUNGEN (Overlay) -->
+  <div id="settings-overlay" class="wl-overlay hidden">
+    <div class="wl-card">
+      <div class="wl-head"><span id="txt-settings-title">Einstellungen</span><button class="wl-close" id="settings-close" aria-label="Schließen">✕</button></div>
+      <div class="wl-body">
+        <div class="set-row">
+          <div class="set-label" id="txt-case-label">Groß- und Kleinschreibung beachten</div>
+          <div class="seg" id="case-seg">
+            <button data-case="off" id="txt-case-off">Aus</button>
+            <button data-case="on" id="txt-case-on">An</button>
+          </div>
+          <p class="set-help" id="txt-case-help"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -1876,7 +1899,7 @@ let uiLang = "en";
 
 const STRINGS = {
   de: {
-    eyebrow: "Englisch Vokabelheft",
+    eyebrow: "Englisch · Green Line 1 · 2026/27",
     homeIntro: "Deutsches Wort lesen → englische Übersetzung schreiben.",
     statMastered: "Gekonnt",
     statWords: "Vokabeln",
@@ -1901,6 +1924,11 @@ const STRINGS = {
     feedbackPhase: (p)=>` Phase ${p}/6.`,
     feedbackPhaseInline: (p)=>` (Phase ${p}/6)`,
     feedbackCloseIntro: "Fast richtig! Kleiner Schreibfehler. Richtig geschrieben:",
+    feedbackCaseIntro: "Fast richtig! Achte auf die Groß- und Kleinschreibung:",
+    settingsTitle: "Einstellungen",
+    caseLabel: "Groß- und Kleinschreibung beachten",
+    caseOff: "Aus", caseOn: "An",
+    caseHelp: "Wenn an: Eine falsche Groß- oder Kleinschreibung (z. B. „monday“ statt „Monday“) zählt als „fast richtig“ – die Phase bleibt, das Wort kommt gleich nochmal; im Test gibt es einen halben Punkt. Am Satzanfang wird nicht gewertet.",
     feedbackWrongIntro: "Richtig wäre:",
     feedbackShownIntro: "Kein Problem – das ist:",
     feedbackShownOutro: "Kommt gleich nochmal dran!",
@@ -1967,7 +1995,7 @@ const STRINGS = {
     testNoAnswer: "–",
   },
   en: {
-    eyebrow: "English Vocabulary Notebook",
+    eyebrow: "English · Green Line 1 · 2026/27",
     homeIntro: "Read the German word → type the English translation.",
     statMastered: "Mastered",
     statWords: "Words",
@@ -1992,6 +2020,11 @@ const STRINGS = {
     feedbackPhase: (p)=>` Phase ${p}/6.`,
     feedbackPhaseInline: (p)=>` (Phase ${p}/6)`,
     feedbackCloseIntro: "Almost! Small spelling mistake. Correct spelling:",
+    feedbackCaseIntro: "Almost! Watch the capital letters:",
+    settingsTitle: "Settings",
+    caseLabel: "Check capital letters",
+    caseOff: "Off", caseOn: "On",
+    caseHelp: "When on: wrong capitalisation (e.g. “monday” instead of “Monday”) counts as “almost” – the phase stays the same and the word comes up again; in a test it gives half a point. The first word of a sentence is not checked.",
     feedbackWrongIntro: "The correct answer was:",
     feedbackShownIntro: "No problem – it's:",
     feedbackShownOutro: "It'll come up again shortly!",
@@ -2588,6 +2621,62 @@ async function markRoundCompleted(){
   return {data, earned:true, capped:false, pointsToday: pointsToday+1};
 }
 
+/* ---------------- Groß-/Kleinschreibung (optional, ⚙️ Einstellungen) ----------------
+   Standard: aus (Schreibweise egal). An: falsche Groß-/Kleinschreibung zählt als "fast
+   richtig" (Phase bleibt, kommt gleich wieder; im Test ½ Punkt). Am Satzanfang wird
+   nicht gewertet – außer bei Wörtern, die immer groß sind (I, I'm ...).
+------------------------------------------------------------------- */
+const CASE_KEY = "vokabel-case-v1";
+let caseStrict = false;
+async function loadCaseSetting(){
+  let stored = null;
+  try{ if(window.storage){ const res = await window.storage.get(CASE_KEY, false); if(res && res.value) stored = res.value; } }catch(e){}
+  if(!stored){ try{ stored = localStorage.getItem(CASE_KEY); }catch(e){} }
+  caseStrict = stored === "on";
+}
+async function saveCaseSetting(){
+  const v = caseStrict ? "on" : "off";
+  try{ if(window.storage){ await window.storage.set(CASE_KEY, v, false); } }catch(e){}
+  try{ localStorage.setItem(CASE_KEY, v); }catch(e){}
+}
+const ALWAYS_CAPITAL = new Set(["i","i'm","i'll","i've","i'd"]);
+function caseTokens(str){
+  return str.replace(/[’‘]/g,"'").replace(/\(.*?\)/g," ").replace(/…|\.\.\./g," ")
+    .replace(/[.!?,;:]/g," ").split(/\s+/).filter(Boolean);
+}
+// Vergleicht die Schreibweise der Eingabe mit der Vorlage (nur wenn die Wörter gleich sind)
+function caseMismatch(expected, input, sentence){
+  const exp = caseTokens(expected), inp = caseTokens(input);
+  const required = {}, lower = new Set();
+  exp.forEach((tok, i)=>{
+    const lc = tok.toLowerCase();
+    if(ALWAYS_CAPITAL.has(lc)) required[lc] = tok.charAt(0).toUpperCase() + tok.slice(1);
+    else if(tok !== lc && !(i === 0 && sentence)) required[lc] = tok;
+    else lower.add(lc);
+  });
+  return inp.some((tok, i)=>{
+    const lc = tok.toLowerCase();
+    if(required[lc] !== undefined) return tok !== required[lc];
+    if(tok !== lc && lower.has(lc)) return !(i === 0 && sentence);
+    return false;
+  });
+}
+function hasCaseError(w, input, rev){
+  if(!caseStrict) return false;
+  if(!rev){
+    const show = answerText(w);
+    return caseMismatch(show, input, /[.!?…]\s*$|\.\.\.\s*$/.test(show.trim()));
+  }
+  // rückwärts: die getippte Lesart im deutschen Eintrag suchen und deren Schreibweise prüfen
+  const folded = foldGerman(input);
+  for(const part of w.de.split(";")){
+    const variants = germanAnswers({de: part});
+    const hit = variants.find(v=> foldGerman(v) === folded);
+    if(hit) return caseMismatch(hit, input, /[.!?…]\s*$/.test(part.trim()));
+  }
+  return false;
+}
+
 /* ---------------- Normalisierung & Vergleich ---------------- */
 function normalize(str){
   return str.toLowerCase().trim()
@@ -2749,7 +2838,7 @@ function sameMeaningMatchReverse(w, input){
 }
 
 /* ---------------- Gleiche Bedeutung, anderes Wort ----------------
-   Beispiel: "gut" -> gesucht ist "good", Tino schreibt "fine" (steht im Buch auch bei "gut").
+   Beispiel: "gut" -> gesucht ist "good", das Kind schreibt "fine" (steht im Buch auch bei "gut").
    Das ist nicht falsch - es zählt nicht als Fehler, die gesuchte Vokabel kommt aber
    nochmal dran, damit sie geübt wird.
 ------------------------------------------------------------------- */
@@ -2996,6 +3085,7 @@ function recordTestAnswer(val){
   let status = "wrong";
   if(val.trim()){
     status = (rev ? checkGermanAnswer(val, w) : checkAnswer(val, w.en)).status;
+    if(status === "correct" && hasCaseError(w, val, rev)) status = "close";
     if(status !== "correct" && (rev ? sameMeaningMatchReverse(w, val) : sameMeaningMatch(w, val))) status = "alt";
   }
   const key = statKey(w, rev);
@@ -3099,6 +3189,21 @@ function renderSelect(){
     list.appendChild(row);
   });
 }
+
+/* ---------------- Einstellungen ---------------- */
+function renderSettings(){
+  document.getElementById("txt-settings-title").textContent = t("settingsTitle");
+  document.getElementById("txt-case-label").textContent = t("caseLabel");
+  document.getElementById("txt-case-off").textContent = t("caseOff");
+  document.getElementById("txt-case-on").textContent = t("caseOn");
+  document.getElementById("txt-case-help").textContent = t("caseHelp");
+  document.querySelectorAll("#case-seg button").forEach(b=>{
+    b.classList.toggle("on", (b.dataset.case === "on") === caseStrict);
+    b.onclick = async ()=>{ caseStrict = b.dataset.case === "on"; await saveCaseSetting(); renderSettings(); };
+  });
+}
+function openSettings(){ renderSettings(); document.getElementById("settings-overlay").classList.remove("hidden"); }
+function closeSettings(){ document.getElementById("settings-overlay").classList.add("hidden"); }
 
 /* ---------------- Wortliste (zum Reinschauen) ---------------- */
 function openWordList(unit, sec){
@@ -3246,8 +3351,9 @@ function submitAnswer(){
   if(session.mode === "test"){ recordTestAnswer(val); return; }
 
   const rev = !!session.reverse;
-  const result = rev ? checkGermanAnswer(val, w) : checkAnswer(val, w.en);
+  let result = rev ? checkGermanAnswer(val, w) : checkAnswer(val, w.en);
   if(result.status === "empty"){ answerInput.focus(); return; }
+  if(result.status === "correct" && hasCaseError(w, val, rev)) result = {status:"case"};
   const solution = rev ? deText(w) : answerText(w);
 
   if(result.status !== "correct" && (rev ? sameMeaningMatchReverse(w, val) : sameMeaningMatch(w, val))){
@@ -3278,7 +3384,7 @@ function submitAnswer(){
     feedbackEl.className = "feedback good";
     feedbackEl.innerHTML = `<span class="stamp">✓</span> ${t("feedbackCorrect")}` + (rev ? "" : (stat.phase>=6 ? t("feedbackMastered") : t("feedbackPhase", stat.phase)));
     if(session.mode === "daily"){ session.remainingIds.delete(w.id); }
-  } else if(result.status === "close"){
+  } else if(result.status === "close" || result.status === "case"){
     // Phase bleibt unverändert: zählt weder als Fehler noch als sichere Beherrschung,
     // wird aber sofort wieder fällig, damit die Schreibweise nochmal geübt wird.
     session.closeCount++;
@@ -3287,7 +3393,7 @@ function submitAnswer(){
     stat.dueDate = getTodayKey();
     answerInput.className = "close";
     feedbackEl.className = "feedback close";
-    feedbackEl.innerHTML = `<span class="stamp">〜</span> ${t("feedbackCloseIntro")} "${solution}"`;
+    feedbackEl.innerHTML = `<span class="stamp">〜</span> ${t(result.status === "case" ? "feedbackCaseIntro" : "feedbackCloseIntro")} "${solution}"`;
     if(session.mode === "daily"){ session.words.push({...w}); }
   } else {
     applyMistake(stat);
@@ -3518,10 +3624,14 @@ document.getElementById("back-home").addEventListener("click", ()=>{
   await mergeLinkedProgress();
   await loadSelection();
   await loadDirection();
+  await loadCaseSetting();
   document.getElementById("select-done").addEventListener("click", ()=>{ renderHome(); show(screenHome); });
   document.getElementById("test-cancel").addEventListener("click", ()=>{ renderHome(); show(screenHome); });
   document.getElementById("test-start").addEventListener("click", startTest);
   document.getElementById("word-list-close").addEventListener("click", closeWordList);
+  document.getElementById("settings-btn").addEventListener("click", openSettings);
+  document.getElementById("settings-close").addEventListener("click", closeSettings);
+  document.getElementById("settings-overlay").addEventListener("click", (e)=>{ if(e.target.id === "settings-overlay") closeSettings(); });
   document.getElementById("word-list-overlay").addEventListener("click", (e)=>{ if(e.target.id === "word-list-overlay") closeWordList(); });
   await evaluateMissedDays();
   renderHome();
