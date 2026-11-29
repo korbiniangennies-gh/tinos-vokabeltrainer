@@ -98,6 +98,35 @@ def show_text(englisch):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def german_tokens(de):
+    toks = set()
+    for part in re.split(r"[;,]", de.lower()):
+        part = re.sub(r"\(.*?\)", " ", part).replace("…", " ").replace("...", " ")
+        part = re.sub(r"[.!?]", "", part).replace("/-", "/")
+        part = re.sub(r"\s+", " ", part).strip()
+        if part:
+            toks.add(part)
+    return toks
+
+
+def link_duplicates(rows):
+    """Doppelte Vokabeln (gleiches englisches Wort + gemeinsame deutsche Bedeutung) teilen
+    sich einen Lernstand. Ergebnis: {id: id der ersten Vorkommens (Lernstand-Schlüssel)}."""
+    groups = []  # [(en_key, tokens, canonical_id)]
+    links = {}
+    for r in rows:
+        key = (answers(r["englisch"], "") or [norm(r["englisch"])])[0]
+        toks = german_tokens(r["deutsch"])
+        for g in groups:
+            if g[0] == key and g[1] & toks:
+                links[r["id"]] = g[2]
+                g[1].update(toks)
+                break
+        else:
+            groups.append((key, set(toks), r["id"]))
+    return links
+
+
 def slug(s):
     s = s.lower().replace("’", "'")
     s = re.sub(r"\((pl|no pl|= .*?)\)", "", s).split(",")[0]
@@ -131,12 +160,15 @@ def main():
             w.writeheader()
             w.writerows({k: r[k] for k in FIELDS} for r in rows)
 
+    links = link_duplicates(rows)
     lines = []
     for r in rows:
         entry = {"id": r["id"], "u": r["unit"], "s": r["station"], "de": r["deutsch"],
                  "en": answers(r["englisch"], r["weitere_antworten"]), "show": show_text(r["englisch"])}
         if r["lautschrift"]:
             entry["ph"] = r["lautschrift"]
+        if r["id"] in links:
+            entry["p"] = links[r["id"]]
         lines.append("  " + json.dumps(entry, ensure_ascii=False, separators=(",", ":")) + ",")
     block = START + "\nconst VOCAB = [\n" + "\n".join(lines) + "\n];\n" + END
 
