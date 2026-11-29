@@ -924,6 +924,23 @@ const VOCAB = [
   {"id":"U2.S1.desk","u":"U2","s":"S1","de":"Schreibtisch","en":["desk"],"show":"desk","ph":"[desk]"},
   {"id":"U2.S1.table","u":"U2","s":"S1","de":"Tisch","en":["table"],"show":"table","ph":"[ˈteɪbl]"},
   {"id":"U2.S1.cupboard","u":"U2","s":"S1","de":"(Küchen-)Schrank","en":["cupboard"],"show":"cupboard","ph":"[ˈkʌbəd]"},
+  {"id":"U2.S1.thirteen","u":"U2","s":"S1","de":"dreizehn","en":["thirteen"],"show":"thirteen","ph":"[ˌθɜːˈtiːn]"},
+  {"id":"U2.S1.fourteen","u":"U2","s":"S1","de":"vierzehn","en":["fourteen"],"show":"fourteen","ph":"[ˌfɔːˈtiːn]"},
+  {"id":"U2.S1.fifteen","u":"U2","s":"S1","de":"fünfzehn","en":["fifteen"],"show":"fifteen","ph":"[ˌfɪfˈtiːn]"},
+  {"id":"U2.S1.sixteen","u":"U2","s":"S1","de":"sechzehn","en":["sixteen"],"show":"sixteen","ph":"[ˌsɪksˈtiːn]"},
+  {"id":"U2.S1.seventeen","u":"U2","s":"S1","de":"siebzehn","en":["seventeen"],"show":"seventeen","ph":"[ˌsevnˈtiːn]"},
+  {"id":"U2.S1.eighteen","u":"U2","s":"S1","de":"achtzehn","en":["eighteen"],"show":"eighteen","ph":"[ˌeɪˈtiːn]"},
+  {"id":"U2.S1.nineteen","u":"U2","s":"S1","de":"neunzehn","en":["nineteen"],"show":"nineteen","ph":"[ˌnaɪnˈtiːn]"},
+  {"id":"U2.S1.twenty","u":"U2","s":"S1","de":"zwanzig","en":["twenty"],"show":"twenty","ph":"[ˈtwenti]"},
+  {"id":"U2.S1.twenty-one","u":"U2","s":"S1","de":"einundzwanzig","en":["twenty-one","twenty one"],"show":"twenty-one","ph":"[ˌtwentiˈwʌn]"},
+  {"id":"U2.S1.twenty-two","u":"U2","s":"S1","de":"zweiundzwanzig","en":["twenty-two","twenty two"],"show":"twenty-two","ph":"[ˌtwentiˈtuː]"},
+  {"id":"U2.S1.twenty-three","u":"U2","s":"S1","de":"dreiundzwanzig","en":["twenty-three","twenty three"],"show":"twenty-three","ph":"[ˌtwentiˈθriː]"},
+  {"id":"U2.S1.twenty-four","u":"U2","s":"S1","de":"vierundzwanzig","en":["twenty-four","twenty four"],"show":"twenty-four","ph":"[ˌtwentiˈfɔː]"},
+  {"id":"U2.S1.twenty-five","u":"U2","s":"S1","de":"fünfundzwanzig","en":["twenty-five","twenty five"],"show":"twenty-five","ph":"[ˌtwentiˈfaɪv]"},
+  {"id":"U2.S1.twenty-six","u":"U2","s":"S1","de":"sechsundzwanzig","en":["twenty-six","twenty six"],"show":"twenty-six","ph":"[ˌtwentiˈsɪks]"},
+  {"id":"U2.S1.twenty-seven","u":"U2","s":"S1","de":"siebenundzwanzig","en":["twenty-seven","twenty seven"],"show":"twenty-seven","ph":"[ˌtwentiˈsevn]"},
+  {"id":"U2.S1.twenty-eight","u":"U2","s":"S1","de":"achtundzwanzig","en":["twenty-eight","twenty eight"],"show":"twenty-eight","ph":"[ˌtwentiˈeɪt]"},
+  {"id":"U2.S1.twenty-nine","u":"U2","s":"S1","de":"neunundzwanzig","en":["twenty-nine","twenty nine"],"show":"twenty-nine","ph":"[ˌtwentiˈnaɪn]"},
   {"id":"U2.S2.grandma","u":"U2","s":"S2","de":"Oma","en":["grandma"],"show":"grandma","ph":"[ˈɡrænmɑː]"},
   {"id":"U2.S2.grandpa","u":"U2","s":"S2","de":"Opa","en":["grandpa"],"show":"grandpa","ph":"[ˈɡrænpɑː]"},
   {"id":"U2.S2.uncle","u":"U2","s":"S2","de":"Onkel","en":["uncle"],"show":"uncle","ph":"[ˈʌŋkl]"},
@@ -1708,7 +1725,7 @@ const SECTION_LABELS = {
 VOCAB.forEach(w=>{ if(!UNITS.some(u=>u.key===w.u)) UNITS.push({key:w.u, label:w.u, labelEn:w.u, emoji:"📘"}); });
 function unitLabel(u){ return uiLang === "en" ? u.labelEn : u.label; }
 // Stationen, in die eine Box aus dem Buch eingearbeitet ist, bekommen einen Zusatz im Namen
-const SECTION_LABEL_EXTRA = { "U2.S1": " + Things in the house", "U2.S2": " + Family words" };
+const SECTION_LABEL_EXTRA = { "U2.S1": " + Things in the house + Numbers", "U2.S2": " + Family words" };
 function sectionLabel(s, unitKey){
   const l = SECTION_LABELS[s];
   return (l ? l[uiLang] : s) + (unitKey ? (SECTION_LABEL_EXTRA[unitKey+"."+s] || "") : "");
