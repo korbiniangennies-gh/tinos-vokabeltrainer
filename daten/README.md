@@ -29,3 +29,7 @@ Lokal geht das auch mit `python3 tools/build_vocab.py`.
 Welche Units Tino gerade lernt, stellt man in der App unter **📚 Lernstoff wählen** ein (Aktiv / Wiederholen / Aus). Dafür muss nichts an der CSV geändert werden.
 
 Das Original-PDF von Klett liegt wegen des Urheberrechts nicht im (öffentlichen) Repo, sondern auf OneDrive.
+
+## Kapitelnamen
+
+Die Namen der Units und Kapitel folgen dem Buch (z. B. „Unit 1 – A new school“, „Welcome to London!“). Sie stehen in `index.html` in `UNITS` (Units), `SECTION_NAMES` (eigene Kapitelüberschriften) und `SECTION_LABEL_EXTRA` (Zusatz für eingearbeitete Boxen).
