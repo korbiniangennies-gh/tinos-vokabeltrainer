@@ -358,6 +358,20 @@
   .test-sec .n{ margin-left:auto; font-size:12px; color:var(--ink-soft); }
   #screen-test .action-row{ position:sticky; bottom:0; background: var(--paper); padding:10px 0 4px; margin-top:10px; }
   .test-item{ align-items:flex-start; }
+  .list-btn{ border:none; background:none; padding:0 0 0 4px; font-size:14px; cursor:pointer; vertical-align:middle; }
+  .wl-overlay{ position:fixed; inset:0; z-index:50; background:rgba(31,58,95,0.35); display:flex; justify-content:center; align-items:flex-start; padding:16px; }
+  .wl-card{ width:100%; max-width:460px; max-height:calc(100vh - 32px); background: var(--paper); border-radius: var(--card-radius); display:flex; flex-direction:column; box-shadow: 0 18px 34px rgba(45,30,10,0.3); }
+  .wl-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px 10px; font-weight:800; color:var(--ink); font-size:15px; border-bottom:1px solid var(--paper-line); }
+  .wl-close{ border:none; background:#fff; border-radius:50%; width:32px; height:32px; font-size:14px; cursor:pointer; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.15); flex-shrink:0; }
+  .wl-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 16px 16px; }
+  .wl-sec{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--margin-red); margin:12px 0 2px; }
+  .wl-row{ display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; align-items:baseline; padding:7px 0; border-bottom:1px dashed var(--paper-line); font-size:14px; }
+  .wl-en{ font-weight:800; color:var(--ink); }
+  .wl-ph{ font-weight:400; font-size:11px; color:var(--ink-soft); font-family: "Lucida Sans Unicode","Segoe UI","Noto Sans",Arial,sans-serif; }
+  .wl-de{ color:var(--charcoal); }
+  .wl-phase{ font-size:11px; font-weight:800; color:var(--ink-soft); min-width:28px; text-align:right; }
+  .wl-phase.started{ color: var(--amber-text); }
+  .wl-phase.done{ color: var(--good); }
   .test-item .given{ font-size:12px; color:var(--bad); font-weight:700; margin-top:2px; }
   .test-item.close .given{ color: var(--amber-text); }
   .speak-btn{ border:none; background:#fff; border-radius:50%; width:46px; height:46px;
@@ -469,6 +483,14 @@
         <button class="btn btn-ghost" id="retry-mistakes"><span id="txt-retry-btn">Fehler üben</span></button>
         <button class="btn btn-primary" id="back-home"><span id="txt-backhome-btn">Zur Übersicht</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- WORTLISTE (Overlay) -->
+  <div id="word-list-overlay" class="wl-overlay hidden">
+    <div class="wl-card">
+      <div class="wl-head"><span id="word-list-title"></span><button class="wl-close" id="word-list-close" aria-label="Schließen">✕</button></div>
+      <div class="wl-body" id="word-list-body"></div>
     </div>
   </div>
 
@@ -887,6 +909,21 @@ const VOCAB = [
   {"id":"U2.S1.fifty","u":"U2","s":"S1","de":"fünfzig","en":["fifty"],"show":"fifty","ph":"[ˈfɪfti]"},
   {"id":"U2.S1.forty","u":"U2","s":"S1","de":"vierzig","en":["forty"],"show":"forty","ph":"[ˈfɔːti]"},
   {"id":"U2.S1.thirty","u":"U2","s":"S1","de":"dreißig","en":["thirty"],"show":"thirty","ph":"[ˈθɜːti]"},
+  {"id":"U2.S1.sofa","u":"U2","s":"S1","de":"Sofa","en":["sofa"],"show":"sofa","ph":"[ˈsəʊfə]"},
+  {"id":"U2.S1.bookshelf","u":"U2","s":"S1","de":"Bücherregal","en":["bookshelf"],"show":"bookshelf","ph":"[ˈbʊkʃelf]"},
+  {"id":"U2.S1.mirror","u":"U2","s":"S1","de":"Spiegel","en":["mirror"],"show":"mirror","ph":"[ˈmɪrə]"},
+  {"id":"U2.S1.towel","u":"U2","s":"S1","de":"Handtuch","en":["towel"],"show":"towel","ph":"[ˈtaʊəl]"},
+  {"id":"U2.S1.counter","u":"U2","s":"S1","de":"Tresen","en":["counter"],"show":"counter","ph":"[ˈkaʊntə]"},
+  {"id":"U2.S1.dishes","u":"U2","s":"S1","de":"Geschirr","en":["dishes"],"show":"dishes","ph":"[ˈdɪʃɪz]"},
+  {"id":"U2.S1.extractor-hood","u":"U2","s":"S1","de":"Abzugshaube","en":["extractor hood"],"show":"extractor hood","ph":"[ɪkˈstræktə hʊd]"},
+  {"id":"U2.S1.oven","u":"U2","s":"S1","de":"Backofen","en":["oven"],"show":"oven","ph":"[ˈʌvn]"},
+  {"id":"U2.S1.pot","u":"U2","s":"S1","de":"Topf","en":["pot"],"show":"pot","ph":"[pɒt]"},
+  {"id":"U2.S1.rubbish-bin","u":"U2","s":"S1","de":"Mülleimer","en":["rubbish bin"],"show":"rubbish bin","ph":"[ˈrʌbɪʃ bɪn]"},
+  {"id":"U2.S1.bed","u":"U2","s":"S1","de":"Bett","en":["bed"],"show":"bed","ph":"[bed]"},
+  {"id":"U2.S1.chair","u":"U2","s":"S1","de":"Stuhl","en":["chair"],"show":"chair","ph":"[tʃeə]"},
+  {"id":"U2.S1.desk","u":"U2","s":"S1","de":"Schreibtisch","en":["desk"],"show":"desk","ph":"[desk]"},
+  {"id":"U2.S1.table","u":"U2","s":"S1","de":"Tisch","en":["table"],"show":"table","ph":"[ˈteɪbl]"},
+  {"id":"U2.S1.cupboard","u":"U2","s":"S1","de":"(Küchen-)Schrank","en":["cupboard"],"show":"cupboard","ph":"[ˈkʌbəd]"},
   {"id":"U2.S2.grandma","u":"U2","s":"S2","de":"Oma","en":["grandma"],"show":"grandma","ph":"[ˈɡrænmɑː]"},
   {"id":"U2.S2.grandpa","u":"U2","s":"S2","de":"Opa","en":["grandpa"],"show":"grandpa","ph":"[ˈɡrænpɑː]"},
   {"id":"U2.S2.uncle","u":"U2","s":"S2","de":"Onkel","en":["uncle"],"show":"uncle","ph":"[ˈʌŋkl]"},
@@ -923,6 +960,13 @@ const VOCAB = [
   {"id":"U2.S2.sometimes","u":"U2","s":"S2","de":"manchmal","en":["sometimes"],"show":"sometimes","ph":"[ˈsʌmtaɪmz]"},
   {"id":"U2.S2.wheelchair","u":"U2","s":"S2","de":"Rollstuhl","en":["wheelchair"],"show":"wheelchair","ph":"[ˈwiːltʃeə]"},
   {"id":"U2.S2.to-miss","u":"U2","s":"S2","de":"vermissen","en":["to miss"],"show":"to miss","ph":"[mɪs]"},
+  {"id":"U2.S2.mum","u":"U2","s":"S2","de":"Mama","en":["mum"],"show":"mum","ph":"[mʌm]"},
+  {"id":"U2.S2.dad","u":"U2","s":"S2","de":"Papa","en":["dad"],"show":"dad","ph":"[dæd]"},
+  {"id":"U2.S2.parents","u":"U2","s":"S2","de":"Eltern","en":["parents"],"show":"parents","ph":"[ˈpeərənts]"},
+  {"id":"U2.S2.big-little-sister","u":"U2","s":"S2","de":"(große/kleine) Schwester","en":["sister","big sister","little sister"],"show":"(big/little) sister","ph":"[(bɪɡ/lɪtl) ˈsɪstə]"},
+  {"id":"U2.S2.big-little-brother","u":"U2","s":"S2","de":"(großer/kleiner) Bruder","en":["brother","big brother","little brother"],"show":"(big/little) brother","ph":"[(bɪɡ/lɪtl) ˈbrʌðə]"},
+  {"id":"U2.S2.mother","u":"U2","s":"S2","de":"Mutter","en":["mother"],"show":"mother","ph":"[ˈmʌðə]"},
+  {"id":"U2.S2.father","u":"U2","s":"S2","de":"Vater","en":["father"],"show":"father","ph":"[ˈfɑːðə]"},
   {"id":"U2.S2.stepmother","u":"U2","s":"S2","de":"Stiefmutter","en":["stepmother"],"show":"stepmother","ph":"[ˈstepˌmʌðə]"},
   {"id":"U2.S2.stepfather","u":"U2","s":"S2","de":"Stiefvater","en":["stepfather"],"show":"stepfather","ph":"[ˈstepˌfɑːðə]"},
   {"id":"U2.S2.husband","u":"U2","s":"S2","de":"Ehemann","en":["husband"],"show":"husband","ph":"[ˈhʌzbənd]"},
@@ -932,8 +976,12 @@ const VOCAB = [
   {"id":"U2.S2.poem","u":"U2","s":"S2","de":"Gedicht","en":["poem"],"show":"poem","ph":"[ˈpəʊɪm]"},
   {"id":"U2.S2.tall","u":"U2","s":"S2","de":"groß; hoch","en":["tall"],"show":"tall","ph":"[tɔːl]"},
   {"id":"U2.S2.tea","u":"U2","s":"S2","de":"Tee","en":["tea"],"show":"tea","ph":"[tiː]"},
+  {"id":"U2.S2.to-stay","u":"U2","s":"S2","de":"bleiben","en":["to stay"],"show":"to stay","ph":"[steɪ]"},
+  {"id":"U2.S2.always","u":"U2","s":"S2","de":"immer; ständig","en":["always"],"show":"always","ph":"[ˈɔːlweɪz]"},
   {"id":"U2.S2.to-be-early","u":"U2","s":"S2","de":"früh dran sein","en":["to be early"],"show":"to be early","ph":"[bi ˈɜːli]"},
   {"id":"U2.S2.to-hurry","u":"U2","s":"S2","de":"eilen; sich beeilen","en":["to hurry"],"show":"to hurry","ph":"[ˈhʌri]"},
+  {"id":"U2.S2.to-wait-for","u":"U2","s":"S2","de":"warten (auf)","en":["to wait","to wait for"],"show":"to wait (for)","ph":"[weɪt]"},
+  {"id":"U2.S2.to-agree-with","u":"U2","s":"S2","de":"einer Meinung sein (mit); zustimmen","en":["to agree","to agree with"],"show":"to agree (with)","ph":"[əˈɡriː]"},
   {"id":"U2.S3.it-gets-on-my-nerves","u":"U2","s":"S3","de":"Es geht mir auf die Nerven!","en":["it gets on my nerves"],"show":"It gets on my nerves!","ph":"[ɪt ˌɡets‿ɒn maɪ ˈnɜːvz]"},
   {"id":"U2.S3.past","u":"U2","s":"S3","de":"nach (bei Uhrzeitangaben)","en":["past"],"show":"past","ph":"[pɑːst]"},
   {"id":"U2.S3.to-start","u":"U2","s":"S3","de":"anfangen; beginnen; starten","en":["to start"],"show":"to start","ph":"[stɑːt]"},
@@ -1660,7 +1708,7 @@ const SECTION_LABELS = {
 VOCAB.forEach(w=>{ if(!UNITS.some(u=>u.key===w.u)) UNITS.push({key:w.u, label:w.u, labelEn:w.u, emoji:"📘"}); });
 function unitLabel(u){ return uiLang === "en" ? u.labelEn : u.label; }
 // Stationen, in die eine Box aus dem Buch eingearbeitet ist, bekommen einen Zusatz im Namen
-const SECTION_LABEL_EXTRA = { "U2.S2": " + Family words" };
+const SECTION_LABEL_EXTRA = { "U2.S1": " + Things in the house", "U2.S2": " + Family words" };
 function sectionLabel(s, unitKey){
   const l = SECTION_LABELS[s];
   return (l ? l[uiLang] : s) + (unitKey ? (SECTION_LABEL_EXTRA[unitKey+"."+s] || "") : "");
@@ -1744,6 +1792,7 @@ const STRINGS = {
     modeMixed: "gemischt",
     chooseSections: "Kapitel einzeln wählen",
     sectionStats: (n,m)=>`${n} Wörter · ${m} gekonnt`,
+    showList: "Vokabeln anzeigen",
     directionLabel: "Abfrage-Richtung",
     directionMixed: "🔀 Gemischt",
     testBtn: "📝 Test",
@@ -1834,6 +1883,7 @@ const STRINGS = {
     modeMixed: "mixed",
     chooseSections: "Choose chapters individually",
     sectionStats: (n,m)=>`${n} words · ${m} mastered`,
+    showList: "Show words",
     directionLabel: "Direction",
     directionMixed: "🔀 Mixed",
     testBtn: "📝 Test",
@@ -2811,11 +2861,12 @@ function renderSelect(){
     row.className = "select-row mode-" + mode;
     row.innerHTML = `<div class="select-head">
         <span class="select-name"><span class="cat-emoji">${unit.emoji}</span> ${unitLabel(unit)}${mode==="mixed" ? ` <span class="mode-tag">${t("modeMixed")}</span>` : ""}</span>
-        <span class="select-stats">${t("unitStats", words.length, started, mastered)}</span>
+        <span class="select-stats">${t("unitStats", words.length, started, mastered)} <button class="list-btn" aria-label="${t("showList")}">📋</button></span>
       </div>
       ${segHtml(mode)}
       ${sections.length > 1 ? `<button class="select-sec-toggle">${open ? "▴" : "▾"} ${t("chooseSections")}</button>` : ""}
       <div class="select-sections"></div>`;
+    row.querySelector(".select-head .list-btn").onclick = ()=> openWordList(unit, null);
     row.querySelectorAll(":scope > .seg button").forEach(b=>{
       b.onclick = async ()=>{
         setUnitMode(unit.key, b.dataset.mode);
@@ -2838,8 +2889,9 @@ function renderSelect(){
         const srow = document.createElement("div");
         srow.className = "select-sec-row mode-" + sm;
         srow.innerHTML = `<div class="select-sec-head"><span>${sectionLabel(sec, unit.key)}</span>
-            <span class="select-stats">${t("sectionStats", secWords.length, secWords.filter(w=>isMastered(w.id)).length)}</span></div>
+            <span class="select-stats">${t("sectionStats", secWords.length, secWords.filter(w=>isMastered(w.id)).length)} <button class="list-btn" aria-label="${t("showList")}">📋</button></span></div>
           ${segHtml(sm)}`;
+        srow.querySelector(".list-btn").onclick = ()=> openWordList(unit, sec);
         srow.querySelectorAll(".seg button").forEach(b=>{
           b.onclick = async ()=>{
             setSectionMode(unit.key, sec, b.dataset.mode);
@@ -2853,6 +2905,39 @@ function renderSelect(){
     list.appendChild(row);
   });
 }
+
+/* ---------------- Wortliste (zum Reinschauen) ---------------- */
+function openWordList(unit, sec){
+  const words = VOCAB.filter(w=> w.u === unit.key && (sec === null || w.s === sec));
+  const title = unitLabel(unit) + (sec ? " · " + sectionLabel(sec, unit.key) : "");
+  document.getElementById("word-list-title").textContent = title + " (" + words.length + ")";
+  const box = document.getElementById("word-list-body");
+  box.innerHTML = "";
+  let lastSec = null;
+  words.forEach(w=>{
+    if(sec === null && w.s !== lastSec && w.s){
+      const h = document.createElement("div");
+      h.className = "wl-sec";
+      h.textContent = sectionLabel(w.s, unit.key);
+      box.appendChild(h);
+      lastSec = w.s;
+    }
+    const stat = getStat(w.id);
+    const row = document.createElement("div");
+    row.className = "wl-row";
+    const en = document.createElement("div"); en.className = "wl-en"; en.textContent = answerText(w);
+    if(w.ph){ const ph = document.createElement("span"); ph.className = "wl-ph"; ph.textContent = " " + w.ph; en.appendChild(ph); }
+    const de = document.createElement("div"); de.className = "wl-de"; de.textContent = deText(w);
+    const phase = document.createElement("div");
+    phase.className = "wl-phase" + (stat.phase >= 6 ? " done" : (isStarted(w.id) ? " started" : ""));
+    phase.textContent = stat.phase >= 6 ? "✓" : (isStarted(w.id) ? stat.phase + "/6" : "–");
+    row.appendChild(en); row.appendChild(de); row.appendChild(phase);
+    box.appendChild(row);
+  });
+  document.getElementById("word-list-overlay").classList.remove("hidden");
+  box.scrollTop = 0;
+}
+function closeWordList(){ document.getElementById("word-list-overlay").classList.add("hidden"); }
 
 /* ---------------- Quiz Screen ---------------- */
 function shuffle(arr){
@@ -3241,6 +3326,8 @@ document.getElementById("back-home").addEventListener("click", ()=>{
   document.getElementById("select-done").addEventListener("click", ()=>{ renderHome(); show(screenHome); });
   document.getElementById("test-cancel").addEventListener("click", ()=>{ renderHome(); show(screenHome); });
   document.getElementById("test-start").addEventListener("click", startTest);
+  document.getElementById("word-list-close").addEventListener("click", closeWordList);
+  document.getElementById("word-list-overlay").addEventListener("click", (e)=>{ if(e.target.id === "word-list-overlay") closeWordList(); });
   await evaluateMissedDays();
   renderHome();
   show(screenHome);

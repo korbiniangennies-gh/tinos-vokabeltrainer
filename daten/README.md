@@ -17,7 +17,7 @@
 
 ## Boxen aus dem Buch
 
-Wörter aus Buch-Boxen (z. B. „Family words“ in Unit 2), die nicht in der Klett-Liste stehen, kommen in die Station, bei der die Box abgedruckt ist. Wörter, die es schon gibt, werden nicht doppelt angelegt – sonst hätte jede Kopie ihren eigenen Lernstand. Den Namenszusatz der Station („Station 2 + Family words“) steuert `SECTION_LABEL_EXTRA` in `index.html`.
+Wörter aus Buch-Boxen (z. B. „Family words“ in Unit 2), die nicht in der Klett-Liste stehen, kommen in die Station, bei der die Box abgedruckt ist. Wie im Buch enthält die Station alle Wörter der Box – auch solche, die schon in einem anderen Kapitel stehen (eigene Zeile mit eigener `id`, z. B. `U2.S2.mum`). Jede dieser Kopien hat ihren eigenen Lernstand; die Reihenfolge des Buchs bleibt so erhalten. Den Namenszusatz der Station („Station 2 + Family words“) steuert `SECTION_LABEL_EXTRA` in `index.html`.
 
 ## Ändern / ergänzen
 
