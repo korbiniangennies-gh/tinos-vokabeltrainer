@@ -12,8 +12,12 @@
 | `englisch` | Wie im Buch. `(to)` = optional, `(= we are)` = Alternative, `(pl)` wird ausgeblendet. |
 | `deutsch` | Bedeutungen mit `;` trennen – in der App erscheint `/`. |
 | `weitere_antworten` | Zusätzlich akzeptierte Antworten, mit `\|` getrennt (z. B. `soccer\|bicycle`). |
-| `quelle` | `Green Line 1` oder `eigene` |
+| `quelle` | `Green Line 1`, `eigene` oder z. B. `Green Line 1 (Box Family words)` |
 | `lautschrift` | Aussprache in Lautschrift, z. B. `[helˈəʊ]` (aus der Klett-Liste übernommen). Darf leer bleiben. |
+
+## Boxen aus dem Buch
+
+Wörter aus Buch-Boxen (z. B. „Family words“ in Unit 2), die nicht in der Klett-Liste stehen, kommen in die Station, bei der die Box abgedruckt ist. Wörter, die es schon gibt, werden nicht doppelt angelegt – sonst hätte jede Kopie ihren eigenen Lernstand. Den Namenszusatz der Station („Station 2 + Family words“) steuert `SECTION_LABEL_EXTRA` in `index.html`.
 
 ## Ändern / ergänzen
 

@@ -923,6 +923,12 @@ const VOCAB = [
   {"id":"U2.S2.sometimes","u":"U2","s":"S2","de":"manchmal","en":["sometimes"],"show":"sometimes","ph":"[ˈsʌmtaɪmz]"},
   {"id":"U2.S2.wheelchair","u":"U2","s":"S2","de":"Rollstuhl","en":["wheelchair"],"show":"wheelchair","ph":"[ˈwiːltʃeə]"},
   {"id":"U2.S2.to-miss","u":"U2","s":"S2","de":"vermissen","en":["to miss"],"show":"to miss","ph":"[mɪs]"},
+  {"id":"U2.S2.stepmother","u":"U2","s":"S2","de":"Stiefmutter","en":["stepmother"],"show":"stepmother","ph":"[ˈstepˌmʌðə]"},
+  {"id":"U2.S2.stepfather","u":"U2","s":"S2","de":"Stiefvater","en":["stepfather"],"show":"stepfather","ph":"[ˈstepˌfɑːðə]"},
+  {"id":"U2.S2.husband","u":"U2","s":"S2","de":"Ehemann","en":["husband"],"show":"husband","ph":"[ˈhʌzbənd]"},
+  {"id":"U2.S2.wife","u":"U2","s":"S2","de":"Ehefrau","en":["wife"],"show":"wife","ph":"[waɪf]"},
+  {"id":"U2.S2.grandmother","u":"U2","s":"S2","de":"Großmutter","en":["grandmother"],"show":"grandmother","ph":"[ˈɡrænˌmʌðə]"},
+  {"id":"U2.S2.grandfather","u":"U2","s":"S2","de":"Großvater","en":["grandfather"],"show":"grandfather","ph":"[ˈɡrænˌfɑːðə]"},
   {"id":"U2.S3.it-gets-on-my-nerves","u":"U2","s":"S3","de":"Es geht mir auf die Nerven!","en":["it gets on my nerves"],"show":"It gets on my nerves!","ph":"[ɪt ˌɡets‿ɒn maɪ ˈnɜːvz]"},
   {"id":"U2.S3.past","u":"U2","s":"S3","de":"nach (bei Uhrzeitangaben)","en":["past"],"show":"past","ph":"[pɑːst]"},
   {"id":"U2.S3.to-start","u":"U2","s":"S3","de":"anfangen; beginnen; starten","en":["to start"],"show":"to start","ph":"[stɑːt]"},
@@ -1648,7 +1654,12 @@ const SECTION_LABELS = {
 // Unbekannte Units aus der CSV trotzdem anzeigen (hinten angehängt)
 VOCAB.forEach(w=>{ if(!UNITS.some(u=>u.key===w.u)) UNITS.push({key:w.u, label:w.u, labelEn:w.u, emoji:"📘"}); });
 function unitLabel(u){ return uiLang === "en" ? u.labelEn : u.label; }
-function sectionLabel(s){ const l = SECTION_LABELS[s]; return l ? l[uiLang] : s; }
+// Stationen, in die eine Box aus dem Buch eingearbeitet ist, bekommen einen Zusatz im Namen
+const SECTION_LABEL_EXTRA = { "U2.S2": " + Family words" };
+function sectionLabel(s, unitKey){
+  const l = SECTION_LABELS[s];
+  return (l ? l[uiLang] : s) + (unitKey ? (SECTION_LABEL_EXTRA[unitKey+"."+s] || "") : "");
+}
 
 // Anzeige: Buch trennt Bedeutungen mit ";" -> für Tino lesbarer mit " / "
 function deText(w){ return w.de.replace(/\s*;\s*/g, " / ").replace(/\/-/g, "/"); }
@@ -2623,7 +2634,7 @@ function renderHome(){
         const sbtn = document.createElement("button");
         sbtn.className = "cat-btn section-btn";
         const secReview = sectionMode(unit.key, sec) === "review";
-        sbtn.innerHTML = `<span>${sec ? sectionLabel(sec) : unitLabel(unit)}${secReview && !isReview ? ` <span class="mode-tag">${t("modeReviewShort")}</span>` : ""}</span>${progressBadge(secWords)}`;
+        sbtn.innerHTML = `<span>${sec ? sectionLabel(sec, unit.key) : unitLabel(unit)}${secReview && !isReview ? ` <span class="mode-tag">${t("modeReviewShort")}</span>` : ""}</span>${progressBadge(secWords)}`;
         sbtn.onclick = ()=> startSession("s:"+unit.key+":"+sec);
         box.appendChild(sbtn);
       });
@@ -2699,7 +2710,7 @@ function renderTestSetup(){
         const k = unit.key+"."+sec;
         const lab = document.createElement("label");
         lab.className = "test-sec";
-        lab.innerHTML = `<input type="checkbox" ${testSettings.sections.has(k) ? "checked" : ""}> <span>${sec ? sectionLabel(sec) : unitLabel(unit)}</span>
+        lab.innerHTML = `<input type="checkbox" ${testSettings.sections.has(k) ? "checked" : ""}> <span>${sec ? sectionLabel(sec, unit.key) : unitLabel(unit)}</span>
           <span class="n">${words.filter(w=>w.s===sec).length}</span>`;
         lab.querySelector("input").onchange = (e)=>{
           if(e.target.checked) testSettings.sections.add(k); else testSettings.sections.delete(k);
@@ -2821,7 +2832,7 @@ function renderSelect(){
         const sm = sectionMode(unit.key, sec);
         const srow = document.createElement("div");
         srow.className = "select-sec-row mode-" + sm;
-        srow.innerHTML = `<div class="select-sec-head"><span>${sectionLabel(sec)}</span>
+        srow.innerHTML = `<div class="select-sec-head"><span>${sectionLabel(sec, unit.key)}</span>
             <span class="select-stats">${t("sectionStats", secWords.length, secWords.filter(w=>isMastered(w.id)).length)}</span></div>
           ${segHtml(sm)}`;
         srow.querySelectorAll(".seg button").forEach(b=>{
