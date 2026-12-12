@@ -376,6 +376,15 @@
   .set-row{ padding:12px 0 4px; }
   .set-label{ font-weight:800; color:var(--ink); font-size:15px; margin-bottom:8px; }
   .set-help{ font-size:12px; color:var(--ink-soft); line-height:1.5; margin:8px 0 0; }
+  .rn-toggle{ width:100%; display:flex; justify-content:space-between; align-items:center; background:none; border:none; padding:0; font:inherit; font-weight:800; color:var(--ink); font-size:15px; cursor:pointer; text-align:left; }
+  .rn-toggle .rn-arrow{ font-size:12px; color:var(--ink-soft); transition: transform .15s; }
+  .rn-toggle.open .rn-arrow{ transform: rotate(90deg); }
+  .rn-list{ margin-top:6px; }
+  .rn-item{ padding:9px 0; border-bottom:1px dashed var(--paper-line); }
+  .rn-item:last-child{ border-bottom:none; }
+  .rn-date{ font-size:12px; font-weight:800; color:var(--ink-soft); }
+  .rn-title{ font-weight:800; color:var(--ink); font-size:14px; margin:2px 0 4px; }
+  .rn-item ul{ margin:0; padding-left:18px; font-size:13px; line-height:1.5; color:var(--charcoal); }
   #settings-overlay .seg{ background:#fff; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); }
   .test-item .given{ font-size:12px; color:var(--bad); font-weight:700; margin-top:2px; }
   .test-item.close .given{ color: var(--amber-text); }
@@ -504,6 +513,10 @@
             <button data-case="on" id="txt-case-on">An</button>
           </div>
           <p class="set-help" id="txt-case-help"></p>
+        </div>
+        <div class="set-row" style="border-top:1px solid var(--paper-line); margin-top:12px;">
+          <button class="rn-toggle" id="rn-toggle" aria-expanded="false"><span id="txt-rn-label">Neuigkeiten</span><span class="rn-arrow">▶</span></button>
+          <div class="rn-list hidden" id="rn-list"></div>
         </div>
       </div>
     </div>
@@ -2199,6 +2212,7 @@ const STRINGS = {
     feedbackCaseIntro: "Fast richtig! Achte auf die Groß- und Kleinschreibung:",
     settingsTitle: "Einstellungen",
     caseLabel: "Groß- und Kleinschreibung beachten",
+    rnLabel: "Neuigkeiten",
     caseOff: "Aus", caseOn: "An",
     caseHelp: "Wenn an: Eine falsche Groß- oder Kleinschreibung (z. B. „monday“ statt „Monday“) zählt als „fast richtig“ – die Phase bleibt, das Wort kommt gleich nochmal; im Test gibt es einen halben Punkt. Am Satzanfang wird nicht gewertet.",
     feedbackWrongIntro: "Richtig wäre:",
@@ -2295,6 +2309,7 @@ const STRINGS = {
     feedbackCaseIntro: "Almost! Watch the capital letters:",
     settingsTitle: "Settings",
     caseLabel: "Check capital letters",
+    rnLabel: "What's new",
     caseOff: "Off", caseOn: "On",
     caseHelp: "When on: wrong capitalisation (e.g. “monday” instead of “Monday”) counts as “almost” – the phase stays the same and the word comes up again; in a test it gives half a point. The first word of a sentence is not checked.",
     feedbackWrongIntro: "The correct answer was:",
@@ -3462,8 +3477,65 @@ function renderSelect(){
   });
 }
 
+/* ---------------- Neuigkeiten (Release Notes) ----------------
+   Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
+const RELEASE_NOTES = [
+  { date: "2026-12-12", title: "Neuigkeiten in den Einstellungen", items: [
+    "Unter ⚙️ steht jetzt diese Liste mit allen Änderungen." ]},
+  { date: "2026-12-01", title: "Units 3 und 4 wie im Buch", items: [
+    "Unit 3, Across cultures 2, Unit 4 und Trailer mit dem Buch abgeglichen, Kapitelnamen wie im Buch.",
+    "Alle Boxen ergänzt, z. B. Clothes, Shopping, Free time activities, Modals.",
+    "Neuer Teil „Extra line“ (Merry Christmas!, Happy Halloween!, Gedichte, Geschichte) – standardmäßig aus." ]},
+  { date: "2026-11-30", title: "Lautschrift korrigiert", items: [
+    "Fehlende Lautschrift bei Wörtern mit Mehrzahlform ergänzt (z. B. shelf/shelves)." ]},
+  { date: "2026-11-29", title: "Einstellungen und neuer Name", items: [
+    "⚙️ Einstellungen: Groß- und Kleinschreibung kann beachtet werden (Standard: aus). Falsche Schreibweise zählt dann als „fast richtig“.",
+    "Neuer Name: Vokabeltrainer 5c." ]},
+  { date: "2026-11-29", title: "Unit 1 und 2 wie im Buch", items: [
+    "Unit 1 und 2 mit dem Buch abgeglichen, Kapitelnamen wie im Buch.",
+    "Alle Boxen ergänzt, z. B. Family words, Things in the house, Numbers, Days of the week.",
+    "Doppelte Wörter teilen sich einen Lernstand – jedes Wort läuft die 6 Phasen nur einmal durch.",
+    "📋 Wortliste: zeigt in „Lernstoff wählen“ alle Vokabeln eines Kapitels mit Lernphase." ]},
+  { date: "2026-11-08", title: "Test mit Note und Lautschrift", items: [
+    "📝 Test: 10, 20, 30 oder alle Vokabeln, Kapitel frei wählbar, am Ende Note und Fehlerliste.",
+    "Lautschrift bei allen Vokabeln." ]},
+  { date: "2026-10-28", title: "Komplette Green Line 1", items: [
+    "Alle Vokabeln aus Green Line 1, Lernstoff pro Unit und Kapitel wählbar (Aktiv / Wiederholen / Aus).",
+    "Abfrage-Richtung: DE → EN, EN → DE oder gemischt.",
+    "🔊 Aussprache auf Englisch.",
+    "Superpunkte-Historie zum Antippen.",
+    "Großzügige Bewertung bei deutschen Antworten." ]},
+  { date: "2026-09-02", title: "Erste Version", items: [
+    "Vokabeln üben mit 6 Lernphasen, Tages-Herausforderung und Superpunkten." ]},
+];
+function formatNoteDate(iso){
+  const [y,m,d] = iso.split("-");
+  return `${d}.${m}.${y}`;
+}
+function renderReleaseNotes(){
+  const list = document.getElementById("rn-list");
+  list.innerHTML = "";
+  RELEASE_NOTES.slice().sort((a,b)=> b.date.localeCompare(a.date)).forEach(n=>{
+    const item = document.createElement("div"); item.className = "rn-item";
+    const date = document.createElement("div"); date.className = "rn-date"; date.textContent = formatNoteDate(n.date);
+    const title = document.createElement("div"); title.className = "rn-title"; title.textContent = n.title;
+    const ul = document.createElement("ul");
+    n.items.forEach(txt=>{ const li = document.createElement("li"); li.textContent = txt; ul.appendChild(li); });
+    item.append(date, title, ul); list.appendChild(item);
+  });
+}
+
 /* ---------------- Einstellungen ---------------- */
 function renderSettings(){
+  document.getElementById("txt-rn-label").textContent = t("rnLabel");
+  const rnBtn = document.getElementById("rn-toggle"), rnList = document.getElementById("rn-list");
+  rnBtn.onclick = ()=>{
+    const open = rnList.classList.contains("hidden");
+    if(open) renderReleaseNotes();
+    rnList.classList.toggle("hidden", !open);
+    rnBtn.classList.toggle("open", open);
+    rnBtn.setAttribute("aria-expanded", String(open));
+  };
   document.getElementById("txt-settings-title").textContent = t("settingsTitle");
   document.getElementById("txt-case-label").textContent = t("caseLabel");
   document.getElementById("txt-case-off").textContent = t("caseOff");
