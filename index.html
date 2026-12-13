@@ -159,6 +159,12 @@
   .bonus-btn.done{ box-shadow: inset 0 0 0 2px var(--good); }
   .bonus-btn.done .b-info{ color:var(--good); font-weight:800; }
   .bonus-btn.locked{ opacity:.5; cursor:default; }
+  .coin-line{ position:relative; z-index:1; text-align:center; font-size:12px; color:var(--ink-soft); margin:-6px 0 14px; }
+  .coin-line b{ color:var(--amber-text); }
+  .guide h4{ margin:12px 0 4px; font-size:14px; color:var(--ink); }
+  .guide p, .guide li{ font-size:13px; line-height:1.5; color:var(--charcoal); }
+  .guide p{ margin:0 0 4px; }
+  .guide ul{ margin:0 0 4px; padding-left:18px; }
   .super-history{
     position:relative; z-index:1; background:#fff; border-radius:12px; padding:6px 14px 8px;
     margin: -10px 0 16px; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.1);
@@ -451,6 +457,7 @@
       <div id="super-score-history" class="super-history hidden"></div>
       <div class="bonus-title" id="txt-bonus-title">Sonder-Aufgaben</div>
       <div class="bonus-row" id="bonus-row"></div>
+      <p class="coin-line" id="coin-line"></p>
       <div class="direction-box">
         <div class="direction-label" id="txt-direction-label">Abfrage</div>
         <div class="seg" id="direction-seg">
@@ -528,6 +535,39 @@
           <p class="set-help" id="txt-case-help"></p>
         </div>
         <div class="set-row" style="border-top:1px solid var(--paper-line); margin-top:12px;">
+          <button class="rn-toggle" id="guide-toggle" aria-expanded="false"><span id="txt-guide-label">Anleitung</span><span class="rn-arrow">▶</span></button>
+          <div class="rn-list guide hidden" id="guide-list">
+            <h4>📈 Lernphasen</h4>
+            <p>Jedes Wort hat eine Phase von 1 bis 6. Richtig: eine Phase hoch, falsch: eine Phase runter (nie unter 1). Je höher die Phase, desto später kommt das Wort wieder: Phase 2 nach 1 Tag, 3 nach 3 Tagen, 4 nach 10, 5 nach 30, 6 nach 90 Tagen. Ab Phase 6 gilt ein Wort als „gekonnt“.</p>
+            <p>Kleiner Tippfehler oder ein anderes passendes Wort: Die Phase bleibt, das Wort kommt gleich noch einmal.</p>
+            <h4>🎲 Tages-Herausforderung und ⭐ Superpunkte</h4>
+            <p>20 Wörter: zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue. Gekonnte Wörter kommen erst nach 90 Tagen wieder. Falsche Wörter werden hinten angehängt, bis jedes einmal richtig war.</p>
+            <p>Jede geschaffte Runde bringt einen Superpunkt, höchstens 3 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
+            <h4>💎 🏆 🔥 Sonder-Aufgaben</h4>
+            <ul>
+              <li>💎 Wackel-Wörter: alle Wörter auf Phase 1 (höchstens 20).</li>
+              <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel.</li>
+              <li>🔥 Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
+            </ul>
+            <p>Jede Belohnung gibt es einmal pro Tag. Wer eine auslässt, verliert nichts.</p>
+            <h4>🪙 Fleiß-Münzen</h4>
+            <p>Für 50, 100 und 200 richtige Antworten an einem Tag gibt es je eine Münze – egal ob beim Üben, in der Tages-Herausforderung, in Sonder-Aufgaben oder im Test.</p>
+            <h4>📚 Lernstoff wählen</h4>
+            <ul>
+              <li>Aktiv: alle Wörter des Kapitels, auch neue.</li>
+              <li>Wiederholen: nur schon geübte Wörter, wenn sie fällig sind.</li>
+              <li>Aus: ausgeblendet. Der Lernstand bleibt gespeichert.</li>
+            </ul>
+            <p>„Kapitel einzeln wählen“ stellt einzelne Stationen ein. 📋 zeigt die Wörter eines Kapitels mit ihrer Phase.</p>
+            <h4>🔀 Abfrage-Richtung</h4>
+            <p>DE → EN ist der Standard. EN → DE und Gemischt werden getrennt gespeichert und ändern die Phasen für DE → EN nicht. Deutsche Antworten werden großzügig bewertet.</p>
+            <h4>📝 Test</h4>
+            <p>10, 20, 30 oder alle Wörter, Kapitel frei wählbar. Jedes Wort kommt einmal, ohne Rückmeldung. Am Ende gibt es Note, Fehlerliste und „Fehler üben“. Die Antworten zählen für die Phasen.</p>
+            <h4>💾 Lernstand</h4>
+            <p>Alles wird nach jeder Antwort auf diesem Gerät gespeichert, ohne Konto. Jedes Gerät hat einen eigenen Stand. Browserdaten für diese Seite nicht löschen, sonst ist der Stand weg.</p>
+          </div>
+        </div>
+        <div class="set-row">
           <button class="rn-toggle" id="rn-toggle" aria-expanded="false"><span id="txt-rn-label">Neuigkeiten</span><span class="rn-arrow">▶</span></button>
           <div class="rn-list hidden" id="rn-list"></div>
         </div>
@@ -2226,6 +2266,9 @@ const STRINGS = {
     settingsTitle: "Einstellungen",
     caseLabel: "Groß- und Kleinschreibung beachten",
     rnLabel: "Neuigkeiten",
+    guideLabel: "Anleitung",
+    coinLine: (total, today, next)=> next ? `🪙 Fleiß-Münzen: <b>${total}</b> · heute ${today} richtig, nächste Münze bei ${next}` : `🪙 Fleiß-Münzen: <b>${total}</b> · heute ${today} richtig – alle Münzen für heute geholt!`,
+    coinEarned: (n)=>` · 🪙 Fleiß-Münze! (${n} richtig heute)`,
     bonusTitle: "Sonder-Aufgaben",
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
     bonusDoneToday: "✓ heute geschafft",
@@ -2336,6 +2379,9 @@ const STRINGS = {
     settingsTitle: "Settings",
     caseLabel: "Check capital letters",
     rnLabel: "What's new",
+    guideLabel: "How it works",
+    coinLine: (total, today, next)=> next ? `🪙 Effort coins: <b>${total}</b> · ${today} correct today, next coin at ${next}` : `🪙 Effort coins: <b>${total}</b> · ${today} correct today – all coins for today collected!`,
+    coinEarned: (n)=>` · 🪙 Effort coin! (${n} correct today)`,
     bonusTitle: "Special challenges",
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
     bonusDoneToday: "✓ done today",
@@ -3427,6 +3473,7 @@ function recordTestAnswer(val){
     applyCorrectAnswer(stat);
     stat.correct = (stat.correct||0)+1;
     session.correctCount++;
+    countCorrectAnswer();
   } else if(status === "close"){
     // wie beim Üben: Phase bleibt, kommt aber gleich wieder dran
     stat.mistakeCount = (stat.mistakeCount||0)+1;
@@ -3525,6 +3572,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-13", title: "Fleiß-Münzen und Anleitung", items: [
+    "🪙 Fleiß-Münzen: je eine für 50, 100 und 200 richtige Antworten an einem Tag.",
+    "Unter ⚙️ gibt es jetzt eine Anleitung, die alles erklärt." ]},
   { date: "2026-12-13", title: "Sonder-Aufgaben", items: [
     "💎 Wackel-Wörter: alle Wörter, die gerade auf Phase 1 stehen (max. 20). Belohnung: Diamant.",
     "🏆 Neuestes Kapitel: Wörter aus dem neuesten aktiven Kapitel. Belohnung: Pokal.",
@@ -3581,6 +3631,14 @@ function renderReleaseNotes(){
 /* ---------------- Einstellungen ---------------- */
 function renderSettings(){
   document.getElementById("txt-rn-label").textContent = t("rnLabel");
+  document.getElementById("txt-guide-label").textContent = t("guideLabel");
+  const gBtn = document.getElementById("guide-toggle"), gList = document.getElementById("guide-list");
+  gBtn.onclick = ()=>{
+    const open = gList.classList.contains("hidden");
+    gList.classList.toggle("hidden", !open);
+    gBtn.classList.toggle("open", open);
+    gBtn.setAttribute("aria-expanded", String(open));
+  };
   const rnBtn = document.getElementById("rn-toggle"), rnList = document.getElementById("rn-list");
   rnBtn.onclick = ()=>{
     const open = rnList.classList.contains("hidden");
@@ -3675,21 +3733,44 @@ const BONUS_TYPES = [
   {key:"pro",    emoji:"🔥"},
 ];
 const BONUS_MAX = 20;
+let bonusCache = null;
 async function loadBonusData(){
+  if(bonusCache) return bonusCache;
   let stored = null;
   try{ if(window.storage){ const res = await window.storage.get(BONUS_KEY, false); if(res && res.value) stored = JSON.parse(res.value); } }catch(e){}
   if(!stored){ try{ const l = localStorage.getItem(BONUS_KEY); if(l) stored = JSON.parse(l); }catch(e){} }
   if(!stored || typeof stored !== "object") stored = {};
   if(!stored.counts || typeof stored.counts !== "object") stored.counts = {};
   if(!stored.days || typeof stored.days !== "object") stored.days = {};
+  if(!stored.correctByDay || typeof stored.correctByDay !== "object") stored.correctByDay = {};
+  bonusCache = stored;
   return stored;
 }
 async function saveBonusData(data){
   const cutoff = addDaysToKey(getTodayKey(), -120);
   Object.keys(data.days).forEach(d=>{ if(d < cutoff) delete data.days[d]; });
+  Object.keys(data.correctByDay).forEach(d=>{ if(d < cutoff) delete data.correctByDay[d]; });
+  bonusCache = data;
   const json = JSON.stringify(data);
   try{ if(window.storage){ await window.storage.set(BONUS_KEY, json, false); } }catch(e){}
   try{ localStorage.setItem(BONUS_KEY, json); }catch(e){}
+}
+// 🪙 Fleiß-Münzen: für 50, 100 und 200 richtige Antworten an einem Tag (alle Modi)
+const COIN_STEPS = [50, 100, 200];
+async function countCorrectAnswer(){
+  const data = await loadBonusData();
+  const today = getTodayKey();
+  const n = (data.correctByDay[today]||0) + 1;
+  data.correctByDay[today] = n;
+  const milestone = COIN_STEPS.includes(n);
+  if(milestone) data.counts.coin = (data.counts.coin||0) + 1;
+  await saveBonusData(data);
+  return {milestone, n};
+}
+function renderCoinLine(data){
+  const today = data.correctByDay[getTodayKey()]||0;
+  const next = COIN_STEPS.find(x=> x > today);
+  document.getElementById("coin-line").innerHTML = t("coinLine", data.counts.coin||0, today, next);
 }
 function bonusDoneToday(data, key){ return (data.days[getTodayKey()]||[]).includes(key); }
 function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "newest" ? "bonusNewest" : "bonusPro"); }
@@ -3735,6 +3816,7 @@ function bonusState(key){
 async function renderBonusRow(){
   document.getElementById("txt-bonus-title").textContent = t("bonusTitle");
   const data = await loadBonusData();
+  renderCoinLine(data);
   const row = document.getElementById("bonus-row");
   row.innerHTML = "";
   BONUS_TYPES.forEach(b=>{
@@ -3895,6 +3977,7 @@ function submitAnswer(){
     feedbackEl.className = "feedback good";
     feedbackEl.innerHTML = `<span class="stamp">✓</span> ${t("feedbackCorrect")}` + (rev ? "" : (stat.phase>=6 ? t("feedbackMastered") : t("feedbackPhase", stat.phase)));
     if(session.mode === "daily"){ session.remainingIds.delete(w.id); }
+    countCorrectAnswer().then(r=>{ if(r.milestone) feedbackEl.innerHTML += t("coinEarned", r.n); });
   } else if(result.status === "close" || result.status === "case"){
     // Phase bleibt unverändert: zählt weder als Fehler noch als sichere Beherrschung,
     // wird aber sofort wieder fällig, damit die Schreibweise nochmal geübt wird.
