@@ -135,6 +135,10 @@
     background: var(--gold); color:#fff; box-shadow:none; width:100%; margin-bottom:2px;
   }
   .cat-btn.daily .cat-progress{ background: rgba(255,255,255,0.3); color:#fff; }
+  .daily-size{ position:relative; z-index:1; display:flex; justify-content:center; gap:6px; margin:6px 0 0; }
+  .daily-size button{ border:none; background:#fff; border-radius:999px; padding:4px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:12px;
+    color:var(--ink-soft); cursor:pointer; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.10); }
+  .daily-size button.on{ background:var(--gold); color:#fff; box-shadow:none; }
   .daily-sub{
     position:relative; z-index:1; font-size:12px; color:var(--ink-soft); text-align:center;
     margin: 4px 0 16px; line-height:1.4;
@@ -456,6 +460,10 @@
         <span id="txt-daily-btn">🎲 Tages-Herausforderung</span>
         <span class="cat-right"><span class="cat-progress" id="txt-daily-badge">20 Vokabeln</span></span>
       </button>
+      <div class="daily-size" id="daily-size">
+        <button data-size="20">20 · 1 ⭐</button>
+        <button data-size="40">40 · 2 ⭐</button>
+      </div>
       <p class="daily-sub" id="txt-daily-sub">Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!</p>
       <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span><span class="treasure-rest" id="treasure-rest"></span> <span class="treasure-hint">▾</span><span id="super-score-date" class="hidden"></span></p>
       <div id="super-score-history" class="super-history hidden"></div>
@@ -544,11 +552,11 @@
             <p>Kleiner Tippfehler oder ein anderes passendes Wort: Die Phase bleibt, das Wort kommt gleich noch einmal.</p>
             <h4>🎲 Tages-Herausforderung und ⭐ Superpunkte</h4>
             <p>20 Wörter: zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue. Gekonnte Wörter kommen erst nach 90 Tagen wieder. Falsche Wörter werden hinten angehängt, bis jedes einmal richtig war.</p>
-            <p>Jede geschaffte Runde bringt einen Superpunkt, höchstens 3 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
+            <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
             <h4>💎 🏆 🔥 Sonder-Aufgaben</h4>
             <ul>
               <li>💎 Wackel-Wörter: alle Wörter auf Phase 1 (höchstens 20).</li>
-              <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel.</li>
+              <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
               <li>🔥 Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
             <p>Jede Belohnung gibt es einmal pro Tag. Wer eine auslässt, verliert nichts.</p>
@@ -2246,6 +2254,7 @@ const STRINGS = {
     statPhase: "Beste Phase",
     dailyBtn: "🎲 Tages-Herausforderung",
     dailyBadge: "20 Vokabeln",
+    dailyBadgeN: (n,p)=>`${n} Vokabeln`,
     dailySub: "Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!",
     superLabel: "⭐",
     allWordsBtn: "📓 Alle Vokabeln",
@@ -2278,6 +2287,7 @@ const STRINGS = {
     bonusWords: (n)=>`${n} Wörter`,
     bonusLockedWobble: (n)=>`ab 5 Wackel-Wörtern (jetzt ${n})`,
     bonusLockedNewest: "kein aktives Kapitel",
+    newestPlus: (n)=>` + ${n} davor`,
     bonusLockedPro: "erst ab 20 geübten Wörtern",
     bonusInfoPro: "gemischt, ohne Hilfe",
     bonusConfirmAgain: "Diese Sonder-Aufgabe hast du heute schon geschafft. Nochmal üben – ohne weitere Belohnung?",
@@ -2300,12 +2310,12 @@ const STRINGS = {
     wordWrong: "falsch",
     dailyDoneTitle: "Tages-Herausforderung geschafft!",
     dailyDoneSub: (n)=>`Alle ${n} Vokabeln stehen jetzt auf Grün`,
-    dailyPointEarned: (t,c,total)=>` · ⭐ Superpunkt erhalten! Heute: ${t}/${c} · Gesamt: ${total}`,
+    dailyPointEarned: (t,c,total,g)=>` · ⭐ ${g>1 ? g+" Superpunkte" : "Superpunkt"} erhalten! Heute: ${t}/${c} · Gesamt: ${total}`,
     dailyPointCapped: (c)=>` · Tages-Maximum (${c}) an Superpunkten schon erreicht`,
     practicedTimes: (n)=>`${n}× geübt`,
     tagClose: "fast", tagWrong: "falsch", tagShown: "aufgedeckt",
-    confirmNewRound: "Du startest jetzt eine neue Runde mit 20 (teils anderen) Vokabeln – nicht die von vorhin. Weitermachen?",
-    confirmNewRoundCapped: "Du hast heute schon das Tages-Maximum an Superpunkten erreicht. Du startest jetzt trotzdem eine neue Runde mit 20 (teils anderen) Vokabeln – ohne weiteren Superpunkt. Weitermachen?",
+    confirmNewRound: (n)=>`Du startest jetzt eine neue Runde mit ${n} (teils anderen) Vokabeln – nicht die von vorhin. Weitermachen?`,
+    confirmNewRoundCapped: (n)=>`Du hast heute schon das Tages-Maximum an Superpunkten erreicht. Du startest jetzt trotzdem eine neue Runde mit ${n} (teils anderen) Vokabeln – ohne weiteren Superpunkt. Weitermachen?`,
     lastPoint: (d)=>`(zuletzt: ${d})`,
     lastPointNone: "(noch keiner)",
     historyEmpty: "Noch keine Superpunkte",
@@ -2360,6 +2370,7 @@ const STRINGS = {
     statPhase: "Best Phase",
     dailyBtn: "🎲 Daily Challenge",
     dailyBadge: "20 words",
+    dailyBadgeN: (n,p)=>`${n} words`,
     dailySub: "Mostly words that are still shaky – plus a few solid ones to refresh. Keep going until all 20 are green!",
     superLabel: "⭐",
     allWordsBtn: "📓 All Words",
@@ -2392,6 +2403,7 @@ const STRINGS = {
     bonusWords: (n)=>`${n} words`,
     bonusLockedWobble: (n)=>`from 5 shaky words (now ${n})`,
     bonusLockedNewest: "no active chapter",
+    newestPlus: (n)=>` + ${n} before`,
     bonusLockedPro: "from 20 practised words",
     bonusInfoPro: "mixed, no help",
     bonusConfirmAgain: "You already did this challenge today. Practise again – without another reward?",
@@ -2414,12 +2426,12 @@ const STRINGS = {
     wordWrong: "wrong",
     dailyDoneTitle: "Daily Challenge complete!",
     dailyDoneSub: (n)=>`All ${n} words are now green`,
-    dailyPointEarned: (t,c,total)=>` · ⭐ Super point earned! Today: ${t}/${c} · Total: ${total}`,
+    dailyPointEarned: (t,c,total,g)=>` · ⭐ ${g>1 ? g+" super points" : "Super point"} earned! Today: ${t}/${c} · Total: ${total}`,
     dailyPointCapped: (c)=>` · Today's maximum (${c}) super points already reached`,
     practicedTimes: (n)=>`${n}× practiced`,
     tagClose: "almost", tagWrong: "wrong", tagShown: "revealed",
-    confirmNewRound: "You're starting a new round with 20 (partly different) words – not the ones from before. Continue?",
-    confirmNewRoundCapped: "You've already reached today's super point maximum. You'll start a new round with 20 (partly different) words anyway – without an extra point. Continue?",
+    confirmNewRound: (n)=>`You're starting a new round with ${n} (partly different) words – not the ones from before. Continue?`,
+    confirmNewRoundCapped: (n)=>`You've already reached today's super point maximum. You'll start a new round with ${n} (partly different) words anyway – without an extra point. Continue?`,
     lastPoint: (d)=>`(last: ${d})`,
     lastPointNone: "(none yet)",
     historyEmpty: "No super points yet",
@@ -2478,7 +2490,7 @@ function applyStaticLabels(){
   document.getElementById("txt-stat-mastered").textContent = t("statMastered");
   document.getElementById("txt-stat-total").textContent = t("statWords");
   document.getElementById("txt-daily-btn").textContent = t("dailyBtn");
-  document.getElementById("txt-daily-badge").textContent = t("dailyBadge");
+  renderDailySize();
   document.getElementById("txt-daily-sub").textContent = t("dailySub");
   document.getElementById("txt-super-label").textContent = t("superLabel");
   document.getElementById("txt-quiz-back").textContent = t("quizBack");
@@ -2860,13 +2872,15 @@ function byDueThenPhase(a, b){
 function byDue(a, b){
   return String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""));
 }
-function buildDailySelection(excludeIds){
+function buildDailySelection(excludeIds, count){
   excludeIds = excludeIds || new Set();
+  const N = count || DAILY_COUNT;
+  const reinforceMax = Math.round(N * DAILY_REINFORCE_COUNT / DAILY_COUNT);
   const all = uniqueWords(playPool());
   const pool = all.filter(w=>!excludeIds.has(w.id));
-  const usePool = pool.length >= DAILY_COUNT ? pool : all; // Sicherheitsnetz, falls zu wenig übrig bleibt
+  const usePool = pool.length >= N ? pool : all; // Sicherheitsnetz, falls zu wenig übrig bleibt
 
-  const reinforce = shuffle(usePool.filter(w=>isMasteredDue(w.id))).sort(byDue).slice(0, DAILY_REINFORCE_COUNT);
+  const reinforce = shuffle(usePool.filter(w=>isMasteredDue(w.id))).sort(byDue).slice(0, reinforceMax);
   const used = new Set(reinforce.map(w=>w.id));
   const rest = usePool.filter(w=>!used.has(w.id) && !isMastered(w.id));
   const hasMistakes = w=> (getStat(w.id).mistakeCount||0) > 0;
@@ -2880,15 +2894,15 @@ function buildDailySelection(excludeIds){
   let combined = reinforce.slice();
   for(const group of [dueShaky, dueOther, fresh, notDueYet, masteredLater]){
     for(const w of group){
-      if(combined.length >= DAILY_COUNT) break;
+      if(combined.length >= N) break;
       combined.push(w);
     }
   }
-  if(combined.length < DAILY_COUNT){
+  if(combined.length < N){
     // Letztes Sicherheitsnetz: aus dem Gesamtpool auffüllen (auch ausgeschlossene, falls nötig)
     const usedIds = new Set(combined.map(w=>w.id));
     const filler = all.filter(w=>!usedIds.has(w.id));
-    combined = combined.concat(shuffle(filler).slice(0, DAILY_COUNT-combined.length));
+    combined = combined.concat(shuffle(filler).slice(0, N-combined.length));
   }
   return shuffle(combined).map(w=>w.id);
 }
@@ -2928,7 +2942,7 @@ async function getDailyWordIds(){
    (Minimum 0).
 ------------------------------------------------------------------- */
 const SCORE_KEY = "vokabel-score-v1";
-const DAILY_POINT_CAP = 3;
+const DAILY_POINT_CAP = 5;
 
 async function loadScoreData(){
   let stored = null;
@@ -2994,17 +3008,19 @@ async function evaluateMissedDays(){
 
 // Vergibt einen Superpunkt für eine geschaffte Runde (Haupt- oder Extra-Runde),
 // bis zur Tages-Obergrenze. Gibt {data, earned, capped, pointsToday} zurück.
-async function markRoundCompleted(){
+async function markRoundCompleted(points){
+  points = points || 1;
   const data = await loadScoreData();
   const today = getTodayKey();
   const pointsToday = data.dailyPoints[today] || 0;
   if(pointsToday >= DAILY_POINT_CAP){
-    return {data, earned:false, capped:true, pointsToday};
+    return {data, earned:false, capped:true, pointsToday, gained:0};
   }
-  data.dailyPoints[today] = pointsToday+1;
-  data.superScore = (data.superScore||0)+1;
+  const gained = Math.min(points, DAILY_POINT_CAP - pointsToday);
+  data.dailyPoints[today] = pointsToday+gained;
+  data.superScore = (data.superScore||0)+gained;
   await saveScoreData(data);
-  return {data, earned:true, capped:false, pointsToday: pointsToday+1};
+  return {data, earned:true, capped:false, pointsToday: pointsToday+gained, gained};
 }
 
 /* ---------------- Groß-/Kleinschreibung (optional, ⚙️ Einstellungen) ----------------
@@ -3578,6 +3594,10 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-14", title: "20 oder 40 Wörter", items: [
+    "Tages-Herausforderung mit 20 Wörtern (1 ⭐) oder 40 Wörtern (2 ⭐).",
+    "Bis zu 5 Superpunkte pro Tag statt 3.",
+    "🏆 Neuestes Kapitel: Ist es fast durch, kommen die 1–2 Kapitel davor dazu." ]},
   { date: "2026-12-13", title: "Aufgeräumte Startseite", items: [
     "Alle Belohnungen in einer Zeile: ⭐ 💎 🏆 🔥 🪙. Antippen zeigt Erklärung und Superpunkte-Historie.",
     "Sonder-Aufgaben als kleine Knöpfe direkt unter der Tages-Herausforderung.",
@@ -3793,17 +3813,39 @@ function wobbleWords(){
                   || ((getStat(b.id).mistakeCount||0) - (getStat(a.id).mistakeCount||0)));
 }
 // Neuestes Kapitel: das letzte aktive Kapitel in Buch-Reihenfolge
-function newestSection(){
-  let last = null;
-  VOCAB.forEach(w=>{ if(sectionMode(w.u, w.s) === "active") last = {u:w.u, s:w.s}; });
-  return last;
+// Aktive Kapitel in Buch-Reihenfolge, neuestes zuerst
+function activeSectionsNewestFirst(){
+  const list = [];
+  VOCAB.forEach(w=>{
+    if(sectionMode(w.u, w.s) !== "active") return;
+    const last = list[list.length-1];
+    if(!last || last.u !== w.u || last.s !== w.s){
+      if(!list.some(x=> x.u === w.u && x.s === w.s)) list.push({u:w.u, s:w.s});
+    }
+  });
+  return list.reverse();
+}
+function newestSection(){ return activeSectionsNewestFirst()[0] || null; }
+// Ist das neueste Kapitel "durch" (weniger als 20 noch nicht gekonnte Wörter),
+// kommen die 1–2 Kapitel davor dazu.
+function newestPlan(){
+  const secs = activeSectionsNewestFirst().slice(0, 3);
+  const used = [];
+  let open = 0;
+  for(const sec of secs){
+    used.push(sec);
+    open += uniqueWords(VOCAB.filter(w=> w.u === sec.u && w.s === sec.s)).filter(w=> !isMastered(w.id)).length;
+    if(open >= BONUS_MAX) break;
+  }
+  return used;
 }
 function newestWords(){
-  const sec = newestSection();
-  if(!sec) return [];
-  const words = uniqueWords(VOCAB.filter(w=> w.u === sec.u && w.s === sec.s));
-  // ungekonnte zuerst (niedrigste Phase), sonst zufällig
-  return shuffle(words).sort((a,b)=> (isMastered(a.id)?1:0) - (isMastered(b.id)?1:0) || getStat(a.id).phase - getStat(b.id).phase);
+  const secs = newestPlan();
+  if(!secs.length) return [];
+  const rank = (w)=> secs.findIndex(x=> x.u === w.u && x.s === w.s);
+  const words = uniqueWords(VOCAB.filter(w=> secs.some(x=> x.u === w.u && x.s === w.s)));
+  // ungekonnte zuerst, dabei neuestes Kapitel zuerst und niedrigste Phase zuerst
+  return shuffle(words).sort((a,b)=> (isMastered(a.id)?1:0) - (isMastered(b.id)?1:0) || rank(a) - rank(b) || getStat(a.id).phase - getStat(b.id).phase);
 }
 // Profi-Runde: schon geübte Wörter, zufällig
 function proWords(){ return shuffle(uniqueWords(playPool()).filter(w=> isStarted(w.id))); }
@@ -3818,7 +3860,8 @@ function bonusState(key){
     if(!sec) return {ok:false, info:t("bonusLockedNewest")};
     const u = UNITS.find(x=>x.key === sec.u);
     const unitShort = u ? unitLabel(u).split(" – ")[0] : sec.u;
-    return {ok:true, info: unitShort + " · " + sectionLabel(sec.s, sec.u).split(" + ")[0]};
+    const extra = newestPlan().length - 1;
+    return {ok:true, info: unitShort + " · " + sectionLabel(sec.s, sec.u).split(" + ")[0] + (extra ? t("newestPlus", extra) : "")};
   }
   const n = proWords().length;
   return n >= BONUS_MAX ? {ok:true, info:t("bonusInfoPro")} : {ok:false, info:t("bonusLockedPro")};
@@ -3865,13 +3908,25 @@ async function markBonusCompleted(key){
   return {earned:true, data};
 }
 
+// Größe der Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐ (pro Gerät gemerkt)
+const DAILY_SIZE_KEY = "vokabel-daily-size-v1";
+let dailySize = 20;
+try{ if(localStorage.getItem(DAILY_SIZE_KEY) === "40") dailySize = 40; }catch(e){}
+function renderDailySize(){
+  document.getElementById("txt-daily-badge").textContent = t("dailyBadgeN", dailySize, dailySize === 40 ? 2 : 1);
+  document.querySelectorAll("#daily-size button").forEach(b=>{
+    b.classList.toggle("on", Number(b.dataset.size) === dailySize);
+    b.onclick = ()=>{ dailySize = Number(b.dataset.size); try{ localStorage.setItem(DAILY_SIZE_KEY, String(dailySize)); }catch(e){} renderDailySize(); };
+  });
+}
+
 async function handleDailyBtnClick(){
   const scoreData = await loadScoreData();
   const today = getTodayKey();
   const isExtra = (scoreData.dailyPoints[today]||0) > 0;
   if(isExtra){
     const atCap = (scoreData.dailyPoints[today]||0) >= DAILY_POINT_CAP;
-    const msg = atCap ? t("confirmNewRoundCapped") : t("confirmNewRound");
+    const msg = atCap ? t("confirmNewRoundCapped", dailySize) : t("confirmNewRound", dailySize);
     const ok = window.confirm(msg);
     if(!ok) return;
   }
@@ -3881,18 +3936,21 @@ async function handleDailyBtnClick(){
 async function startDailySession(isExtra){
   if(!playPool().length){ window.alert(t("noWordsSelected")); return; }
   let ids;
+  const mainIds = await getDailyWordIds();
   if(isExtra){
-    const mainIds = await getDailyWordIds();
-    ids = buildDailySelection(new Set(mainIds));
+    ids = buildDailySelection(new Set(mainIds), dailySize);
+  } else if(dailySize === 40){
+    // die festen 20 des Tages + 20 weitere
+    ids = mainIds.concat(buildDailySelection(new Set(mainIds), 40 - mainIds.length));
   } else {
-    ids = await getDailyWordIds();
+    ids = mainIds;
   }
   const pool = ids.map(id=>VOCAB_BY_ID[id]).filter(Boolean);
   currentCatKey = "daily";
   session = {
     words: shuffle(pool), index:0, correctCount:0, closeCount:0, wrongCount:0, shownCount:0,
     mistakes:[], revealedIds:new Set(), mode:"daily", remainingIds:new Set(ids), dailyTotal:ids.length,
-    isExtra: !!isExtra
+    isExtra: !!isExtra, points: ids.length >= 40 ? 2 : 1
   };
   show(screenQuiz);
   renderQuestion();
@@ -4170,9 +4228,9 @@ async function finishSession(){
         : t("bonusAlready");
       return;
     }
-    const { earned, capped, data, pointsToday } = await markRoundCompleted();
+    const { earned, capped, data, pointsToday, gained } = await markRoundCompleted(session.points);
     if(earned){
-      document.getElementById("summary-sub").textContent += t("dailyPointEarned", pointsToday, DAILY_POINT_CAP, data.superScore);
+      document.getElementById("summary-sub").textContent += t("dailyPointEarned", pointsToday, DAILY_POINT_CAP, data.superScore, gained);
     } else if(capped){
       document.getElementById("summary-sub").textContent += t("dailyPointCapped", DAILY_POINT_CAP);
     }
