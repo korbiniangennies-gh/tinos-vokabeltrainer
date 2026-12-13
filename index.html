@@ -148,6 +148,17 @@
     cursor:pointer; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px;
   }
   .super-score{ cursor:pointer; }
+  .bonus-title{ position:relative; z-index:1; font-size:12px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; margin:2px 0 6px; }
+  .bonus-row{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .bonus-btn{ border:none; background:#fff; border-radius:14px; padding:10px 6px 8px; cursor:pointer; font-family:'Nunito',sans-serif; color:var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; }
+  .bonus-btn .b-emoji{ font-size:22px; line-height:1.1; }
+  .bonus-btn .b-name{ font-weight:800; font-size:12px; line-height:1.2; }
+  .bonus-btn .b-info{ font-size:11px; color:var(--ink-soft); line-height:1.2; }
+  .bonus-btn .b-count{ font-weight:800; font-size:12px; }
+  .bonus-btn.done{ box-shadow: inset 0 0 0 2px var(--good); }
+  .bonus-btn.done .b-info{ color:var(--good); font-weight:800; }
+  .bonus-btn.locked{ opacity:.5; cursor:default; }
   .super-history{
     position:relative; z-index:1; background:#fff; border-radius:12px; padding:6px 14px 8px;
     margin: -10px 0 16px; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.1);
@@ -438,6 +449,8 @@
       <p class="daily-sub" id="txt-daily-sub">Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!</p>
       <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐ Superpunkte:</span> <span id="super-score-num">0</span> <span id="super-score-date" class="super-score-date"></span></p>
       <div id="super-score-history" class="super-history hidden"></div>
+      <div class="bonus-title" id="txt-bonus-title">Sonder-Aufgaben</div>
+      <div class="bonus-row" id="bonus-row"></div>
       <div class="direction-box">
         <div class="direction-label" id="txt-direction-label">Abfrage</div>
         <div class="seg" id="direction-seg">
@@ -2213,6 +2226,19 @@ const STRINGS = {
     settingsTitle: "Einstellungen",
     caseLabel: "Groß- und Kleinschreibung beachten",
     rnLabel: "Neuigkeiten",
+    bonusTitle: "Sonder-Aufgaben",
+    bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
+    bonusDoneToday: "✓ heute geschafft",
+    bonusWords: (n)=>`${n} Wörter`,
+    bonusLockedWobble: (n)=>`ab 5 Wackel-Wörtern (jetzt ${n})`,
+    bonusLockedNewest: "kein aktives Kapitel",
+    bonusLockedPro: "erst ab 20 geübten Wörtern",
+    bonusInfoPro: "gemischt, ohne Hilfe",
+    bonusConfirmAgain: "Diese Sonder-Aufgabe hast du heute schon geschafft. Nochmal üben – ohne weitere Belohnung?",
+    bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} erhalten! Gesamt: ${total}`,
+    bonusAlready: " · Belohnung für heute schon geholt",
+    bonusDoneTitle: { wobble:"Wackel-Wörter geschafft!", newest:"Kapitel geschafft!", pro:"Profi-Runde geschafft!" },
+    bonusReward: { wobble:"Diamant", newest:"Pokal", pro:"Flamme" },
     caseOff: "Aus", caseOn: "An",
     caseHelp: "Wenn an: Eine falsche Groß- oder Kleinschreibung (z. B. „monday“ statt „Monday“) zählt als „fast richtig“ – die Phase bleibt, das Wort kommt gleich nochmal; im Test gibt es einen halben Punkt. Am Satzanfang wird nicht gewertet.",
     feedbackWrongIntro: "Richtig wäre:",
@@ -2310,6 +2336,19 @@ const STRINGS = {
     settingsTitle: "Settings",
     caseLabel: "Check capital letters",
     rnLabel: "What's new",
+    bonusTitle: "Special challenges",
+    bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
+    bonusDoneToday: "✓ done today",
+    bonusWords: (n)=>`${n} words`,
+    bonusLockedWobble: (n)=>`from 5 shaky words (now ${n})`,
+    bonusLockedNewest: "no active chapter",
+    bonusLockedPro: "from 20 practised words",
+    bonusInfoPro: "mixed, no help",
+    bonusConfirmAgain: "You already did this challenge today. Practise again – without another reward?",
+    bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} earned! Total: ${total}`,
+    bonusAlready: " · reward for today already collected",
+    bonusDoneTitle: { wobble:"Shaky words done!", newest:"Chapter done!", pro:"Pro round done!" },
+    bonusReward: { wobble:"diamond", newest:"trophy", pro:"flame" },
     caseOff: "Off", caseOn: "On",
     caseHelp: "When on: wrong capitalisation (e.g. “monday” instead of “Monday”) counts as “almost” – the phase stays the same and the word comes up again; in a test it gives half a point. The first word of a sentence is not checked.",
     feedbackWrongIntro: "The correct answer was:",
@@ -3209,6 +3248,7 @@ function renderHome(){
   list.innerHTML = "";
 
   document.getElementById("daily-btn").onclick = handleDailyBtnClick;
+  renderBonusRow();
   document.getElementById("txt-direction-label").textContent = t("directionLabel");
   document.getElementById("txt-dir-mixed").textContent = t("directionMixed");
   document.querySelectorAll("#direction-seg button").forEach(b=>{
@@ -3485,6 +3525,11 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-13", title: "Sonder-Aufgaben", items: [
+    "💎 Wackel-Wörter: alle Wörter, die gerade auf Phase 1 stehen (max. 20). Belohnung: Diamant.",
+    "🏆 Neuestes Kapitel: Wörter aus dem neuesten aktiven Kapitel. Belohnung: Pokal.",
+    "🔥 Profi-Runde: 20 geübte Wörter gemischt DE↔EN, ohne „Ich weiß es nicht“ und ohne Tippfehler-Toleranz. Belohnung: Flamme.",
+    "Jede Belohnung gibt es einmal pro Tag, ohne Abzug an Tagen ohne." ]},
   { date: "2026-12-13", title: "Tages-Herausforderung nach Lernphasen", items: [
     "Gekonnte Wörter (Phase 6) kommen erst nach 90 Tagen wieder dran.",
     "Zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue Wörter. Noch nicht fällige nur, wenn sonst nichts übrig ist." ]},
@@ -3618,6 +3663,117 @@ function startSession(catKey, wordsOverride){
   renderQuestion();
 }
 
+/* ---------------- Sonder-Aufgaben (💎 🏆 🔥) ----------------
+   Zusätzlich zur Tages-Herausforderung. Jede gibt höchstens 1 Belohnung pro Tag,
+   kein Abzug an Tagen ohne. Ablauf wie die Tages-Herausforderung: jedes Wort muss
+   einmal richtig sein. Lernphasen zählen ganz normal.
+------------------------------------------------------------------- */
+const BONUS_KEY = "vokabel-bonus-v1";
+const BONUS_TYPES = [
+  {key:"wobble", emoji:"💎"},
+  {key:"newest", emoji:"🏆"},
+  {key:"pro",    emoji:"🔥"},
+];
+const BONUS_MAX = 20;
+async function loadBonusData(){
+  let stored = null;
+  try{ if(window.storage){ const res = await window.storage.get(BONUS_KEY, false); if(res && res.value) stored = JSON.parse(res.value); } }catch(e){}
+  if(!stored){ try{ const l = localStorage.getItem(BONUS_KEY); if(l) stored = JSON.parse(l); }catch(e){} }
+  if(!stored || typeof stored !== "object") stored = {};
+  if(!stored.counts || typeof stored.counts !== "object") stored.counts = {};
+  if(!stored.days || typeof stored.days !== "object") stored.days = {};
+  return stored;
+}
+async function saveBonusData(data){
+  const cutoff = addDaysToKey(getTodayKey(), -120);
+  Object.keys(data.days).forEach(d=>{ if(d < cutoff) delete data.days[d]; });
+  const json = JSON.stringify(data);
+  try{ if(window.storage){ await window.storage.set(BONUS_KEY, json, false); } }catch(e){}
+  try{ localStorage.setItem(BONUS_KEY, json); }catch(e){}
+}
+function bonusDoneToday(data, key){ return (data.days[getTodayKey()]||[]).includes(key); }
+function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "newest" ? "bonusNewest" : "bonusPro"); }
+
+// Wackel-Wörter: schon geübt, aber (wieder) auf Phase 1 – die am längsten wackligen zuerst
+function wobbleWords(){
+  return uniqueWords(playPool())
+    .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 1)
+    .sort((a,b)=> String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""))
+                  || ((getStat(b.id).mistakeCount||0) - (getStat(a.id).mistakeCount||0)));
+}
+// Neuestes Kapitel: das letzte aktive Kapitel in Buch-Reihenfolge
+function newestSection(){
+  let last = null;
+  VOCAB.forEach(w=>{ if(sectionMode(w.u, w.s) === "active") last = {u:w.u, s:w.s}; });
+  return last;
+}
+function newestWords(){
+  const sec = newestSection();
+  if(!sec) return [];
+  const words = uniqueWords(VOCAB.filter(w=> w.u === sec.u && w.s === sec.s));
+  // ungekonnte zuerst (niedrigste Phase), sonst zufällig
+  return shuffle(words).sort((a,b)=> (isMastered(a.id)?1:0) - (isMastered(b.id)?1:0) || getStat(a.id).phase - getStat(b.id).phase);
+}
+// Profi-Runde: schon geübte Wörter, zufällig
+function proWords(){ return shuffle(uniqueWords(playPool()).filter(w=> isStarted(w.id))); }
+
+function bonusState(key){
+  if(key === "wobble"){
+    const n = wobbleWords().length;
+    return n >= 5 ? {ok:true, info:t("bonusWords", Math.min(n, BONUS_MAX))} : {ok:false, info:t("bonusLockedWobble", n)};
+  }
+  if(key === "newest"){
+    const sec = newestSection();
+    if(!sec) return {ok:false, info:t("bonusLockedNewest")};
+    const u = UNITS.find(x=>x.key === sec.u);
+    const unitShort = u ? unitLabel(u).split(" – ")[0] : sec.u;
+    return {ok:true, info: unitShort + " · " + sectionLabel(sec.s, sec.u).split(" + ")[0]};
+  }
+  const n = proWords().length;
+  return n >= BONUS_MAX ? {ok:true, info:t("bonusInfoPro")} : {ok:false, info:t("bonusLockedPro")};
+}
+async function renderBonusRow(){
+  document.getElementById("txt-bonus-title").textContent = t("bonusTitle");
+  const data = await loadBonusData();
+  const row = document.getElementById("bonus-row");
+  row.innerHTML = "";
+  BONUS_TYPES.forEach(b=>{
+    const st = bonusState(b.key);
+    const done = bonusDoneToday(data, b.key);
+    const btn = document.createElement("button");
+    btn.className = "bonus-btn" + (done ? " done" : "") + (st.ok ? "" : " locked");
+    btn.dataset.bonus = b.key;
+    btn.innerHTML = `<span class="b-emoji">${b.emoji}</span><span class="b-name"></span><span class="b-info"></span><span class="b-count">${b.emoji} ${data.counts[b.key]||0}</span>`;
+    btn.querySelector(".b-name").textContent = bonusName(b.key);
+    btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info;
+    btn.onclick = ()=>{ if(st.ok) startBonusSession(b.key, done); };
+    row.appendChild(btn);
+  });
+}
+function startBonusSession(key, doneAlready){
+  if(doneAlready && !window.confirm(t("bonusConfirmAgain"))) return;
+  const words = (key === "wobble" ? wobbleWords() : key === "newest" ? newestWords() : proWords()).slice(0, BONUS_MAX);
+  if(!words.length) return;
+  const ids = words.map(w=>w.id);
+  currentCatKey = "bonus-"+key;
+  session = {
+    words: shuffle(words), index:0, correctCount:0, closeCount:0, wrongCount:0, shownCount:0,
+    mistakes:[], revealedIds:new Set(), mode:"daily", remainingIds:new Set(ids), dailyTotal:ids.length,
+    bonus:key
+  };
+  show(screenQuiz);
+  renderQuestion();
+}
+async function markBonusCompleted(key){
+  const data = await loadBonusData();
+  if(bonusDoneToday(data, key)) return {earned:false, data};
+  const today = getTodayKey();
+  data.days[today] = (data.days[today]||[]).concat(key);
+  data.counts[key] = (data.counts[key]||0)+1;
+  await saveBonusData(data);
+  return {earned:true, data};
+}
+
 async function handleDailyBtnClick(){
   const scoreData = await loadScoreData();
   const today = getTodayKey();
@@ -3662,7 +3818,8 @@ const quizCounter = document.getElementById("quiz-counter");
 function renderQuestion(){
   awaitingNext = false; // falls die vorige Runde mitten in einer Rückmeldung verlassen wurde
   const w = session.words[session.index];
-  session.reverse = direction === "en-de" || (direction === "mixed" && Math.random() < 0.5);
+  const dir = session.bonus === "pro" ? "mixed" : direction;
+  session.reverse = dir === "en-de" || (dir === "mixed" && Math.random() < 0.5);
   const deShown = session.reverse ? answerText(w) : deText(w);
   document.getElementById("txt-de-label").textContent = session.reverse ? t("enLabel") : t("deLabel");
   document.getElementById("txt-en-label").textContent = session.reverse ? t("deLabel") : t("enLabel");
@@ -3679,6 +3836,7 @@ function renderQuestion(){
   checkBtn.textContent = t("checkBtn");
   checkBtn.disabled = false;
   dontknowBtn.disabled = false;
+  dontknowBtn.classList.toggle("hidden", session.bonus === "pro");
   if(session.mode === "daily"){
     const masteredCount = session.dailyTotal - session.remainingIds.size;
     progressFill.style.width = (masteredCount/session.dailyTotal*100)+"%";
@@ -3706,6 +3864,7 @@ function submitAnswer(){
   let result = rev ? checkGermanAnswer(val, w) : checkAnswer(val, w.en);
   if(result.status === "empty"){ answerInput.focus(); return; }
   if(result.status === "correct" && hasCaseError(w, val, rev)) result = {status:"case"};
+  if(session.bonus === "pro" && (result.status === "close" || result.status === "case")) result = {status:"wrong"};
   const solution = rev ? deText(w) : answerText(w);
 
   if(result.status !== "correct" && (rev ? sameMeaningMatchReverse(w, val) : sameMeaningMatch(w, val))){
@@ -3889,8 +4048,9 @@ async function finishSession(){
     return;
   }
   if(session.mode === "daily"){
-    document.getElementById("summary-emoji").textContent = "🎉";
-    document.getElementById("summary-title").textContent = t("dailyDoneTitle");
+    const bt = session.bonus ? BONUS_TYPES.find(b=>b.key === session.bonus) : null;
+    document.getElementById("summary-emoji").textContent = bt ? bt.emoji : "🎉";
+    document.getElementById("summary-title").textContent = bt ? t("bonusDoneTitle")[bt.key] : t("dailyDoneTitle");
     document.getElementById("summary-sub").textContent = t("dailyDoneSub", session.dailyTotal);
 
     const list = document.getElementById("mistake-list");
@@ -3911,6 +4071,13 @@ async function finishSession(){
     document.getElementById("retry-mistakes").classList.add("hidden");
     show(screenSummary);
 
+    if(bt){
+      const res = await markBonusCompleted(bt.key);
+      document.getElementById("summary-sub").textContent += res.earned
+        ? t("bonusEarned", t("bonusReward")[bt.key], bt.emoji, res.data.counts[bt.key])
+        : t("bonusAlready");
+      return;
+    }
     const { earned, capped, data, pointsToday } = await markRoundCompleted();
     if(earned){
       document.getElementById("summary-sub").textContent += t("dailyPointEarned", pointsToday, DAILY_POINT_CAP, data.superScore);
