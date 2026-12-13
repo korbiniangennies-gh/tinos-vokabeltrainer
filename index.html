@@ -2748,43 +2748,48 @@ function applyMistake(stat){
 const DAILY_KEY = "vokabel-daily-v1";
 const DAILY_COUNT = 20;
 const DAILY_REINFORCE_COUNT = 5; // davon: schon sicher gelernte, zur Auffrischung
-const DAILY_STRUGGLE_COUNT = DAILY_COUNT - DAILY_REINFORCE_COUNT; // Rest: wacklige Vokabeln
 
-// Baut die Tagesauswahl: überwiegend fällige/wacklige Vokabeln (nach Phasen-Fälligkeit),
-// dazu ein paar bereits gemeisterte (Phase 6) zur Auffrischung. Wird erst zu wenig
-// Auswahl gefunden (z.B. am Anfang), mit unbekannten Vokabeln aufgefüllt.
+// Baut die Tagesauswahl streng nach Lernphasen:
+//  - bis zu 5 Plätze: gekonnte Wörter (Phase 6), aber nur wenn ihr 90-Tage-Abstand um ist
+//  - Rest, in dieser Reihenfolge: fällige Wörter mit Fehlern (wackligste zuerst),
+//    übrige fällige Wörter, neue Wörter (in Buch-Reihenfolge), und nur wenn dann noch
+//    Plätze frei sind: noch nicht fällige Wörter (die am frühesten fälligen zuerst).
+function isMasteredDue(id){
+  const stat = getStat(id);
+  if(stat.phase < 6) return false;
+  return !stat.dueDate || stat.dueDate <= getTodayKey();
+}
+function byDueThenPhase(a, b){
+  const sa = getStat(a.id), sb = getStat(b.id);
+  return (sa.phase - sb.phase) || String(sa.dueDate||"").localeCompare(String(sb.dueDate||""));
+}
+function byDue(a, b){
+  return String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""));
+}
 function buildDailySelection(excludeIds){
   excludeIds = excludeIds || new Set();
   const all = uniqueWords(playPool());
   const pool = all.filter(w=>!excludeIds.has(w.id));
   const usePool = pool.length >= DAILY_COUNT ? pool : all; // Sicherheitsnetz, falls zu wenig übrig bleibt
 
-  const masteredWords = usePool.filter(w=>isMastered(w.id));
-  const notMastered = usePool.filter(w=>!isMastered(w.id));
-  const duePool = notMastered.filter(w=> (getStat(w.id).mistakeCount||0) > 0 && isDue(w.id));
-  const mistakeNotDuePool = notMastered.filter(w=> (getStat(w.id).mistakeCount||0) > 0 && !isDue(w.id));
-  const untouchedPool = notMastered.filter(w=> !((getStat(w.id).mistakeCount||0) > 0));
+  const reinforce = shuffle(usePool.filter(w=>isMasteredDue(w.id))).sort(byDue).slice(0, DAILY_REINFORCE_COUNT);
+  const used = new Set(reinforce.map(w=>w.id));
+  const rest = usePool.filter(w=>!used.has(w.id) && !isMastered(w.id));
+  const hasMistakes = w=> (getStat(w.id).mistakeCount||0) > 0;
 
-  let reinforce = shuffle(masteredWords).slice(0, DAILY_REINFORCE_COUNT);
+  const dueShaky   = shuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && hasMistakes(w))).sort(byDueThenPhase);
+  const dueOther   = shuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && !hasMistakes(w))).sort(byDue);
+  const fresh      = rest.filter(w=> !isStarted(w.id)); // Buch-Reihenfolge
+  const notDueYet  = shuffle(rest.filter(w=> isStarted(w.id) && !isDue(w.id))).sort(byDue);
+  const masteredLater = shuffle(usePool.filter(w=> !used.has(w.id) && isMastered(w.id))).sort(byDue);
 
-  // Kaskade für die 15 "Übungs"-Plätze: zuerst fällige wacklige Vokabeln, dann
-  // noch nicht fällige wacklige, zuletzt unberührte Vokabeln zum Auffüllen.
-  let majority = shuffle(duePool).slice(0, DAILY_STRUGGLE_COUNT);
-  if(majority.length < DAILY_STRUGGLE_COUNT){
-    const need = DAILY_STRUGGLE_COUNT - majority.length;
-    majority = majority.concat(shuffle(mistakeNotDuePool).slice(0, need));
+  let combined = reinforce.slice();
+  for(const group of [dueShaky, dueOther, fresh, notDueYet, masteredLater]){
+    for(const w of group){
+      if(combined.length >= DAILY_COUNT) break;
+      combined.push(w);
+    }
   }
-  if(majority.length < DAILY_STRUGGLE_COUNT){
-    const need = DAILY_STRUGGLE_COUNT - majority.length;
-    majority = majority.concat(shuffle(untouchedPool).slice(0, need));
-  }
-  if(reinforce.length < DAILY_REINFORCE_COUNT){
-    const need = DAILY_REINFORCE_COUNT - reinforce.length;
-    const usedIds = new Set(majority.map(w=>w.id).concat(reinforce.map(w=>w.id)));
-    const filler = usePool.filter(w=>!usedIds.has(w.id));
-    reinforce = reinforce.concat(shuffle(filler).slice(0, need));
-  }
-  let combined = majority.concat(reinforce);
   if(combined.length < DAILY_COUNT){
     // Letztes Sicherheitsnetz: aus dem Gesamtpool auffüllen (auch ausgeschlossene, falls nötig)
     const usedIds = new Set(combined.map(w=>w.id));
@@ -3480,6 +3485,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-13", title: "Tages-Herausforderung nach Lernphasen", items: [
+    "Gekonnte Wörter (Phase 6) kommen erst nach 90 Tagen wieder dran.",
+    "Zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue Wörter. Noch nicht fällige nur, wenn sonst nichts übrig ist." ]},
   { date: "2026-12-12", title: "Neuigkeiten in den Einstellungen", items: [
     "Unter ⚙️ steht jetzt diese Liste mit allen Änderungen." ]},
   { date: "2026-12-01", title: "Units 3 und 4 wie im Buch", items: [
