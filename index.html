@@ -157,12 +157,12 @@
   .treasure-legend{ font-size:12px; color:var(--charcoal); line-height:1.6; padding:6px 2px 8px; border-bottom:1px solid var(--paper-line); margin-bottom:4px; }
   .daily-sub{ display:none !important; }
   #screen-home .super-score{ margin: 10px 0 12px; }
-  .bonus-row{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
-  .bonus-btn{ border:none; background:#fff; border-radius:14px; padding:10px 6px 8px; cursor:pointer; font-family:'Nunito',sans-serif; color:var(--ink);
-    box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; }
-  .bonus-btn .b-emoji{ font-size:22px; line-height:1.1; }
-  .bonus-btn .b-name{ font-weight:800; font-size:12px; line-height:1.2; }
-  .bonus-btn .b-info{ font-size:11px; color:var(--ink-soft); line-height:1.2; }
+  .bonus-row{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px; }
+  .bonus-btn{ border:none; background:#fff; border-radius:12px; padding:7px 4px 6px; cursor:pointer; font-family:'Nunito',sans-serif; color:var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center; }
+  .bonus-btn .b-emoji{ font-size:17px; line-height:1.1; }
+  .bonus-btn .b-name{ font-weight:800; font-size:11.5px; line-height:1.15; }
+  .bonus-btn .b-info{ font-size:10px; color:var(--ink-soft); line-height:1.15; }
   .bonus-btn.done{ box-shadow: inset 0 0 0 2px var(--good); }
   .bonus-btn.done .b-info{ color:var(--good); font-weight:800; }
   .bonus-btn.locked{ opacity:.5; cursor:default; }
@@ -459,8 +459,7 @@
       <p class="daily-sub" id="txt-daily-sub">Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!</p>
       <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span><span class="treasure-rest" id="treasure-rest"></span> <span class="treasure-hint">▾</span><span id="super-score-date" class="hidden"></span></p>
       <div id="super-score-history" class="super-history hidden"></div>
-      <button class="bonus-title" id="bonus-toggle" aria-expanded="false"><span id="txt-bonus-title">Weitere Aufgaben</span><span class="rn-arrow">▶</span></button>
-      <div class="bonus-row hidden" id="bonus-row"></div>
+      <div class="bonus-row" id="bonus-row"></div>
       <div class="direction-box">
         <div class="direction-label" id="txt-direction-label">Abfrage</div>
         <div class="seg" id="direction-seg">
@@ -3581,7 +3580,7 @@ function renderSelect(){
 const RELEASE_NOTES = [
   { date: "2026-12-13", title: "Aufgeräumte Startseite", items: [
     "Alle Belohnungen in einer Zeile: ⭐ 💎 🏆 🔥 🪙. Antippen zeigt Erklärung und Superpunkte-Historie.",
-    "Sonder-Aufgaben stecken unter „Weitere Aufgaben“.",
+    "Sonder-Aufgaben als kleine Knöpfe direkt unter der Tages-Herausforderung.",
     "Weniger Text und Statistik auf der Startseite." ]},
   { date: "2026-12-13", title: "Fleiß-Münzen und Anleitung", items: [
     "🪙 Fleiß-Münzen: je eine für 50, 100 und 200 richtige Antworten an einem Tag.",
@@ -3825,19 +3824,8 @@ function bonusState(key){
   return n >= BONUS_MAX ? {ok:true, info:t("bonusInfoPro")} : {ok:false, info:t("bonusLockedPro")};
 }
 async function renderBonusRow(){
-  document.getElementById("txt-bonus-title").textContent = t("bonusTitle");
   const data = await loadBonusData();
   renderTreasure(data);
-  const tg = document.getElementById("bonus-toggle");
-  let open = false;
-  try{ open = localStorage.getItem("vokabel-bonus-open-v1") === "1"; }catch(e){}
-  const apply = ()=>{
-    document.getElementById("bonus-row").classList.toggle("hidden", !open);
-    tg.classList.toggle("open", open);
-    tg.setAttribute("aria-expanded", String(open));
-  };
-  apply();
-  tg.onclick = ()=>{ open = !open; try{ localStorage.setItem("vokabel-bonus-open-v1", open ? "1" : "0"); }catch(e){} apply(); };
   const row = document.getElementById("bonus-row");
   row.innerHTML = "";
   BONUS_TYPES.forEach(b=>{
