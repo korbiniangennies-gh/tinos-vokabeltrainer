@@ -465,7 +465,7 @@
         <button data-size="40">40 · 2 ⭐</button>
       </div>
       <p class="daily-sub" id="txt-daily-sub">Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!</p>
-      <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span><span class="treasure-rest" id="treasure-rest"></span> <span class="treasure-hint">▾</span><span id="super-score-date" class="hidden"></span></p>
+      <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span> <span class="treasure-hint">▾</span><span id="super-score-date" class="hidden"></span></p>
       <div id="super-score-history" class="super-history hidden"></div>
       <div class="bonus-row" id="bonus-row"></div>
       <div class="direction-box">
@@ -553,15 +553,13 @@
             <h4>🎲 Tages-Herausforderung und ⭐ Superpunkte</h4>
             <p>20 Wörter: zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue. Gekonnte Wörter kommen erst nach 90 Tagen wieder. Falsche Wörter werden hinten angehängt, bis jedes einmal richtig war.</p>
             <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
-            <h4>💎 🏆 🔥 Sonder-Aufgaben</h4>
+            <h4>💎 🏆 🔥 Sonder-Aufgaben (je 2 ⭐)</h4>
             <ul>
-              <li>💎 Wackel-Wörter: alle Wörter auf Phase 1 (höchstens 20).</li>
+              <li>💎 Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 20, ab 5 Wörtern).</li>
               <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
               <li>🔥 Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
-            <p>Jede Belohnung gibt es einmal pro Tag. Wer eine auslässt, verliert nichts.</p>
-            <h4>🪙 Fleiß-Münzen</h4>
-            <p>Für 50, 100 und 200 richtige Antworten an einem Tag gibt es je eine Münze – egal ob beim Üben, in der Tages-Herausforderung, in Sonder-Aufgaben oder im Test.</p>
+            <p>Jede Sonder-Aufgabe bringt 2 Superpunkte, einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
             <h4>📚 Lernstoff wählen</h4>
             <ul>
               <li>Aktiv: alle Wörter des Kapitels, auch neue.</li>
@@ -2278,10 +2276,10 @@ const STRINGS = {
     caseLabel: "Groß- und Kleinschreibung beachten",
     rnLabel: "Neuigkeiten",
     guideLabel: "Anleitung",
-    coinLine: (total, today, next)=> next ? `🪙 Fleiß-Münzen: <b>${total}</b> · heute ${today} richtig, nächste Münze bei ${next}` : `🪙 Fleiß-Münzen: <b>${total}</b> · heute ${today} richtig – alle Münzen für heute geholt!`,
-    coinEarned: (n)=>` · 🪙 Fleiß-Münze! (${n} richtig heute)`,
     bonusTitle: "Weitere Aufgaben",
-    treasureLegend: (coinsToday, next)=> `⭐ Superpunkte (Tages-Herausforderung) · 💎 Wackel-Wörter · 🏆 Neuestes Kapitel · 🔥 Profi-Runde · 🪙 Fleiß-Münzen: heute ${coinsToday} richtig` + (next ? `, nächste Münze bei ${next}` : `, alle Münzen für heute geholt`),
+    treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · 💎 🏆 🔥 Sonder-Aufgaben = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
+    historyConverted: "umgerechnet",
+    bonusPoints: "+2 ⭐",
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
     bonusDoneToday: "✓ heute geschafft",
     bonusWords: (n)=>`${n} Wörter`,
@@ -2290,9 +2288,9 @@ const STRINGS = {
     newestPlus: (n)=>` + ${n} davor`,
     bonusLockedPro: "erst ab 20 geübten Wörtern",
     bonusInfoPro: "gemischt, ohne Hilfe",
-    bonusConfirmAgain: "Diese Sonder-Aufgabe hast du heute schon geschafft. Nochmal üben – ohne weitere Belohnung?",
+    bonusConfirmAgain: "Diese Sonder-Aufgabe hast du heute schon geschafft. Nochmal üben – ohne weitere Superpunkte?",
     bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} erhalten! Gesamt: ${total}`,
-    bonusAlready: " · Belohnung für heute schon geholt",
+    bonusAlready: " · diese Sonder-Aufgabe hat heute schon Superpunkte gebracht",
     bonusDoneTitle: { wobble:"Wackel-Wörter geschafft!", newest:"Kapitel geschafft!", pro:"Profi-Runde geschafft!" },
     bonusReward: { wobble:"Diamant", newest:"Pokal", pro:"Flamme" },
     caseOff: "Aus", caseOn: "An",
@@ -2394,10 +2392,10 @@ const STRINGS = {
     caseLabel: "Check capital letters",
     rnLabel: "What's new",
     guideLabel: "How it works",
-    coinLine: (total, today, next)=> next ? `🪙 Effort coins: <b>${total}</b> · ${today} correct today, next coin at ${next}` : `🪙 Effort coins: <b>${total}</b> · ${today} correct today – all coins for today collected!`,
-    coinEarned: (n)=>` · 🪙 Effort coin! (${n} correct today)`,
     bonusTitle: "More challenges",
-    treasureLegend: (coinsToday, next)=> `⭐ Super points (daily challenge) · 💎 Shaky words · 🏆 Newest chapter · 🔥 Pro round · 🪙 Effort coins: ${coinsToday} correct today` + (next ? `, next coin at ${next}` : `, all coins for today collected`),
+    treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · 💎 🏆 🔥 special challenges = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
+    historyConverted: "converted",
+    bonusPoints: "+2 ⭐",
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
     bonusDoneToday: "✓ done today",
     bonusWords: (n)=>`${n} words`,
@@ -2406,9 +2404,9 @@ const STRINGS = {
     newestPlus: (n)=>` + ${n} before`,
     bonusLockedPro: "from 20 practised words",
     bonusInfoPro: "mixed, no help",
-    bonusConfirmAgain: "You already did this challenge today. Practise again – without another reward?",
+    bonusConfirmAgain: "You already did this challenge today. Practise again – without more super points?",
     bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} earned! Total: ${total}`,
-    bonusAlready: " · reward for today already collected",
+    bonusAlready: " · this challenge already gave super points today",
     bonusDoneTitle: { wobble:"Shaky words done!", newest:"Chapter done!", pro:"Pro round done!" },
     bonusReward: { wobble:"diamond", newest:"trophy", pro:"flame" },
     caseOff: "Off", caseOn: "On",
@@ -2539,7 +2537,8 @@ document.getElementById("lang-btn-en").addEventListener("click", ()=>setUiLang("
 // Tagesweise Historie: Pluspunkte, Abzüge für verpasste Tage und der Punktestand am Tagesende
 function buildScoreHistory(data){
   const today = getTodayKey();
-  const known = Object.keys(data.dailyPoints).concat(Object.keys(data.minusDays));
+  const conv = data.converted || null; // einmalige Umrechnung alter Belohnungen
+  const known = Object.keys(data.dailyPoints).concat(Object.keys(data.minusDays)).concat(conv ? [conv.date] : []);
   if(!known.length) return [];
   const first = known.sort()[0];
   const rows = [];
@@ -2550,13 +2549,14 @@ function buildScoreHistory(data){
       if(data.minusDays[d] !== undefined) minus = data.minusDays[d];
       else if(d < data.minusSince && (!data.lastEvaluatedDate || d <= data.lastEvaluatedDate)){ minus = 1; estimated = true; }
     }
-    rows.push({date:d, plus, minus, estimated, open: d === today && !plus});
+    const extra = (conv && conv.date === d) ? conv.points : 0;
+    rows.push({date:d, plus, minus, estimated, extra, open: d === today && !plus && !extra});
   }
   // Stand am Tagesende, rückwärts vom aktuellen Punktestand gerechnet
   let stand = data.superScore || 0;
   for(let i = rows.length-1; i >= 0; i--){
     rows[i].stand = Math.max(0, stand);
-    stand = stand - rows[i].plus + rows[i].minus;
+    stand = stand - rows[i].plus - rows[i].extra + rows[i].minus;
   }
   return rows.reverse();
 }
@@ -2569,11 +2569,9 @@ async function toggleSuperHistory(){
   const data = await loadScoreData();
   const rows = buildScoreHistory(data);
   panel.innerHTML = "";
-  const bd = await loadBonusData();
-  const today = bd.correctByDay[getTodayKey()]||0;
   const legend = document.createElement("div");
   legend.className = "treasure-legend";
-  legend.textContent = t("treasureLegend", today, COIN_STEPS.find(x=> x > today));
+  legend.textContent = t("treasureLegend");
   panel.appendChild(legend);
   if(!rows.length){
     panel.insertAdjacentHTML("beforeend", `<div class="super-history-row"><span>${t("historyEmpty")}</span></div>`);
@@ -2585,7 +2583,7 @@ async function toggleSuperHistory(){
     rows.forEach(r=>{
       const row = document.createElement("div");
       let cls = "zero", txt = "±0";
-      if(r.plus){ cls = "plus"; txt = "+" + r.plus + " ⭐"; }
+      if(r.plus || r.extra){ cls = "plus"; txt = (r.plus ? "+" + r.plus + " ⭐" : "") + (r.extra ? (r.plus ? " " : "") + "+" + r.extra + " ⭐ (" + t("historyConverted") + ")" : ""); }
       else if(r.open){ cls = "zero"; txt = t("historyOpen"); }
       else if(r.minus){ cls = "minus"; txt = "−" + r.minus + (r.estimated ? "*" : ""); }
       else { txt = t("historyMissedNoLoss"); }
@@ -3495,7 +3493,6 @@ function recordTestAnswer(val){
     applyCorrectAnswer(stat);
     stat.correct = (stat.correct||0)+1;
     session.correctCount++;
-    countCorrectAnswer();
   } else if(status === "close"){
     // wie beim Üben: Phase bleibt, kommt aber gleich wieder dran
     stat.mistakeCount = (stat.mistakeCount||0)+1;
@@ -3594,6 +3591,10 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-23", title: "Alles wieder Superpunkte", items: [
+    "Diamanten, Pokale, Flammen und Fleiß-Münzen gibt es nicht mehr – alles zählt als ⭐ Superpunkte.",
+    "Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐. Sonder-Aufgaben: je 2 ⭐, einmal pro Tag. Höchstens 5 ⭐ pro Tag.",
+    "Schon verdiente Belohnungen wurden umgerechnet: 💎 🏆 🔥 je 2 ⭐, 🪙 je 1 ⭐." ]},
   { date: "2026-12-14", title: "20 oder 40 Wörter", items: [
     "Tages-Herausforderung mit 20 Wörtern (1 ⭐) oder 40 Wörtern (2 ⭐).",
     "Bis zu 5 Superpunkte pro Tag statt 3.",
@@ -3785,23 +3786,6 @@ async function saveBonusData(data){
   try{ if(window.storage){ await window.storage.set(BONUS_KEY, json, false); } }catch(e){}
   try{ localStorage.setItem(BONUS_KEY, json); }catch(e){}
 }
-// 🪙 Fleiß-Münzen: für 50, 100 und 200 richtige Antworten an einem Tag (alle Modi)
-const COIN_STEPS = [50, 100, 200];
-async function countCorrectAnswer(){
-  const data = await loadBonusData();
-  const today = getTodayKey();
-  const n = (data.correctByDay[today]||0) + 1;
-  data.correctByDay[today] = n;
-  const milestone = COIN_STEPS.includes(n);
-  if(milestone) data.counts.coin = (data.counts.coin||0) + 1;
-  await saveBonusData(data);
-  return {milestone, n};
-}
-function renderTreasure(data){
-  const c = data.counts;
-  document.getElementById("treasure-rest").textContent =
-    ` · 💎 ${c.wobble||0} · 🏆 ${c.newest||0} · 🔥 ${c.pro||0} · 🪙 ${c.coin||0}`;
-}
 function bonusDoneToday(data, key){ return (data.days[getTodayKey()]||[]).includes(key); }
 function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "newest" ? "bonusNewest" : "bonusPro"); }
 
@@ -3868,7 +3852,6 @@ function bonusState(key){
 }
 async function renderBonusRow(){
   const data = await loadBonusData();
-  renderTreasure(data);
   const row = document.getElementById("bonus-row");
   row.innerHTML = "";
   BONUS_TYPES.forEach(b=>{
@@ -3879,7 +3862,7 @@ async function renderBonusRow(){
     btn.dataset.bonus = b.key;
     btn.innerHTML = `<span class="b-emoji">${b.emoji}</span><span class="b-name"></span><span class="b-info"></span>`;
     btn.querySelector(".b-name").textContent = bonusName(b.key);
-    btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info;
+    btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info + (st.ok ? " · " + t("bonusPoints") : "");
     btn.onclick = ()=>{ if(st.ok) startBonusSession(b.key, done); };
     row.appendChild(btn);
   });
@@ -3898,14 +3881,25 @@ function startBonusSession(key, doneAlready){
   show(screenQuiz);
   renderQuestion();
 }
+const BONUS_POINTS = 2;
 async function markBonusCompleted(key){
   const data = await loadBonusData();
-  if(bonusDoneToday(data, key)) return {earned:false, data};
+  if(bonusDoneToday(data, key)) return {first:false};
   const today = getTodayKey();
   data.days[today] = (data.days[today]||[]).concat(key);
   data.counts[key] = (data.counts[key]||0)+1;
   await saveBonusData(data);
-  return {earned:true, data};
+  return {first:true};
+}
+// Einmalig: früher verdiente 💎 🏆 🔥 (je 2 ⭐) und 🪙 (je 1 ⭐) in Superpunkte umrechnen
+async function convertOldRewards(){
+  const score = await loadScoreData();
+  if(score.converted) return;
+  const c = (await loadBonusData()).counts;
+  const points = BONUS_POINTS * ((c.wobble||0) + (c.newest||0) + (c.pro||0)) + (c.coin||0);
+  score.converted = {date: getTodayKey(), points};
+  score.superScore = (score.superScore||0) + points;
+  await saveScoreData(score);
 }
 
 // Größe der Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐ (pro Gerät gemerkt)
@@ -4044,7 +4038,6 @@ function submitAnswer(){
     feedbackEl.className = "feedback good";
     feedbackEl.innerHTML = `<span class="stamp">✓</span> ${t("feedbackCorrect")}` + (rev ? "" : (stat.phase>=6 ? t("feedbackMastered") : t("feedbackPhase", stat.phase)));
     if(session.mode === "daily"){ session.remainingIds.delete(w.id); }
-    countCorrectAnswer().then(r=>{ if(r.milestone) feedbackEl.innerHTML += t("coinEarned", r.n); });
   } else if(result.status === "close" || result.status === "case"){
     // Phase bleibt unverändert: zählt weder als Fehler noch als sichere Beherrschung,
     // wird aber sofort wieder fällig, damit die Schreibweise nochmal geübt wird.
@@ -4223,12 +4216,9 @@ async function finishSession(){
 
     if(bt){
       const res = await markBonusCompleted(bt.key);
-      document.getElementById("summary-sub").textContent += res.earned
-        ? t("bonusEarned", t("bonusReward")[bt.key], bt.emoji, res.data.counts[bt.key])
-        : t("bonusAlready");
-      return;
+      if(!res.first){ document.getElementById("summary-sub").textContent += t("bonusAlready"); return; }
     }
-    const { earned, capped, data, pointsToday, gained } = await markRoundCompleted(session.points);
+    const { earned, capped, data, pointsToday, gained } = await markRoundCompleted(bt ? BONUS_POINTS : session.points);
     if(earned){
       document.getElementById("summary-sub").textContent += t("dailyPointEarned", pointsToday, DAILY_POINT_CAP, data.superScore, gained);
     } else if(capped){
@@ -4303,6 +4293,7 @@ document.getElementById("back-home").addEventListener("click", ()=>{
   document.getElementById("settings-overlay").addEventListener("click", (e)=>{ if(e.target.id === "settings-overlay") closeSettings(); });
   document.getElementById("word-list-overlay").addEventListener("click", (e)=>{ if(e.target.id === "word-list-overlay") closeWordList(); });
   await evaluateMissedDays();
+  await convertOldRewards();
   renderHome();
   show(screenHome);
 })();
