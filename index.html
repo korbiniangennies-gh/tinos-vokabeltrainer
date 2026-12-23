@@ -553,11 +553,11 @@
             <h4>🎲 Tages-Herausforderung und ⭐ Superpunkte</h4>
             <p>20 Wörter: zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue. Gekonnte Wörter kommen erst nach 90 Tagen wieder. Falsche Wörter werden hinten angehängt, bis jedes einmal richtig war.</p>
             <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
-            <h4>💎 🏆 🔥 Sonder-Aufgaben (je 2 ⭐)</h4>
+            <h4>Sonder-Aufgaben (je 2 ⭐)</h4>
             <ul>
-              <li>💎 Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 15, ab 5 Wörtern).</li>
-              <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
-              <li>🔥 Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
+              <li>Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 15, ab 5 Wörtern).</li>
+              <li>Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
+              <li>Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
             <p>Jede Sonder-Aufgabe bringt 2 Superpunkte, einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
             <h4>📚 Lernstoff wählen</h4>
@@ -2277,7 +2277,7 @@ const STRINGS = {
     rnLabel: "Neuigkeiten",
     guideLabel: "Anleitung",
     bonusTitle: "Weitere Aufgaben",
-    treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · 💎 🏆 🔥 Sonder-Aufgaben = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
+    treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · Sonder-Aufgaben = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
     historyConverted: "umgerechnet",
     bonusPoints: "+2 ⭐",
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
@@ -2393,7 +2393,7 @@ const STRINGS = {
     rnLabel: "What's new",
     guideLabel: "How it works",
     bonusTitle: "More challenges",
-    treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · 💎 🏆 🔥 special challenges = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
+    treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · special challenges = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
     historyConverted: "converted",
     bonusPoints: "+2 ⭐",
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
@@ -3592,7 +3592,8 @@ function renderSelect(){
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
   { date: "2026-12-23", title: "Kürzere Wackel-Runde", items: [
-    "💎 Wackel-Wörter: höchstens 15 statt 20 Wörter pro Runde." ]},
+    "Wackel-Wörter: höchstens 15 statt 20 Wörter pro Runde.",
+    "Die Symbole 💎 🏆 🔥 auf den Sonder-Aufgaben sind weg – es gibt ja nur noch Superpunkte." ]},
   { date: "2026-12-23", title: "Alles wieder Superpunkte", items: [
     "Diamanten, Pokale, Flammen und Fleiß-Münzen gibt es nicht mehr – alles zählt als ⭐ Superpunkte.",
     "Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐. Sonder-Aufgaben: je 2 ⭐, einmal pro Tag. Höchstens 5 ⭐ pro Tag.",
@@ -3754,7 +3755,7 @@ function startSession(catKey, wordsOverride){
   renderQuestion();
 }
 
-/* ---------------- Sonder-Aufgaben (💎 🏆 🔥) ----------------
+/* ---------------- Sonder-Aufgaben (je 2 Superpunkte) ----------------
    Zusätzlich zur Tages-Herausforderung. Jede gibt höchstens 1 Belohnung pro Tag,
    kein Abzug an Tagen ohne. Ablauf wie die Tages-Herausforderung: jedes Wort muss
    einmal richtig sein. Lernphasen zählen ganz normal.
@@ -3863,7 +3864,7 @@ async function renderBonusRow(){
     const btn = document.createElement("button");
     btn.className = "bonus-btn" + (done ? " done" : "") + (st.ok ? "" : " locked");
     btn.dataset.bonus = b.key;
-    btn.innerHTML = `<span class="b-emoji">${b.emoji}</span><span class="b-name"></span><span class="b-info"></span>`;
+    btn.innerHTML = `<span class="b-name"></span><span class="b-info"></span>`;
     btn.querySelector(".b-name").textContent = bonusName(b.key);
     btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info + (st.ok ? " · " + t("bonusPoints") : "");
     btn.onclick = ()=>{ if(st.ok) startBonusSession(b.key, done); };
@@ -4195,7 +4196,7 @@ async function finishSession(){
   }
   if(session.mode === "daily"){
     const bt = session.bonus ? BONUS_TYPES.find(b=>b.key === session.bonus) : null;
-    document.getElementById("summary-emoji").textContent = bt ? bt.emoji : "🎉";
+    document.getElementById("summary-emoji").textContent = "🎉";
     document.getElementById("summary-title").textContent = bt ? t("bonusDoneTitle")[bt.key] : t("dailyDoneTitle");
     document.getElementById("summary-sub").textContent = t("dailyDoneSub", session.dailyTotal);
 
