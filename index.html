@@ -555,7 +555,7 @@
             <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
             <h4>💎 🏆 🔥 Sonder-Aufgaben (je 2 ⭐)</h4>
             <ul>
-              <li>💎 Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 20, ab 5 Wörtern).</li>
+              <li>💎 Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 15, ab 5 Wörtern).</li>
               <li>🏆 Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
               <li>🔥 Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
@@ -3591,6 +3591,8 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-23", title: "Kürzere Wackel-Runde", items: [
+    "💎 Wackel-Wörter: höchstens 15 statt 20 Wörter pro Runde." ]},
   { date: "2026-12-23", title: "Alles wieder Superpunkte", items: [
     "Diamanten, Pokale, Flammen und Fleiß-Münzen gibt es nicht mehr – alles zählt als ⭐ Superpunkte.",
     "Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐. Sonder-Aufgaben: je 2 ⭐, einmal pro Tag. Höchstens 5 ⭐ pro Tag.",
@@ -3764,6 +3766,7 @@ const BONUS_TYPES = [
   {key:"pro",    emoji:"🔥"},
 ];
 const BONUS_MAX = 20;
+const WOBBLE_MAX = 15; // Wackel-Wörter sind schwerer -> kleinere Runde
 let bonusCache = null;
 async function loadBonusData(){
   if(bonusCache) return bonusCache;
@@ -3837,7 +3840,7 @@ function proWords(){ return shuffle(uniqueWords(playPool()).filter(w=> isStarted
 function bonusState(key){
   if(key === "wobble"){
     const n = wobbleWords().length;
-    return n >= 5 ? {ok:true, info:t("bonusWords", Math.min(n, BONUS_MAX))} : {ok:false, info:t("bonusLockedWobble", n)};
+    return n >= 5 ? {ok:true, info:t("bonusWords", Math.min(n, WOBBLE_MAX))} : {ok:false, info:t("bonusLockedWobble", n)};
   }
   if(key === "newest"){
     const sec = newestSection();
@@ -3869,7 +3872,7 @@ async function renderBonusRow(){
 }
 function startBonusSession(key, doneAlready){
   if(doneAlready && !window.confirm(t("bonusConfirmAgain"))) return;
-  const words = (key === "wobble" ? wobbleWords() : key === "newest" ? newestWords() : proWords()).slice(0, BONUS_MAX);
+  const words = (key === "wobble" ? wobbleWords() : key === "newest" ? newestWords() : proWords()).slice(0, key === "wobble" ? WOBBLE_MAX : BONUS_MAX);
   if(!words.length) return;
   const ids = words.map(w=>w.id);
   currentCatKey = "bonus-"+key;
