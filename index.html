@@ -135,10 +135,9 @@
     background: var(--gold); color:#fff; box-shadow:none; width:100%; margin-bottom:2px;
   }
   .cat-btn.daily .cat-progress{ background: rgba(255,255,255,0.3); color:#fff; }
-  .daily-size{ position:relative; z-index:1; display:flex; justify-content:center; gap:6px; margin:6px 0 0; }
-  .daily-size button{ border:none; background:#fff; border-radius:999px; padding:4px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:12px;
-    color:var(--ink-soft); cursor:pointer; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.10); }
-  .daily-size button.on{ background:var(--gold); color:#fff; box-shadow:none; }
+  .daily-size{ display:flex; gap:2px; background: rgba(255,255,255,0.25); border-radius:999px; padding:3px; flex-shrink:0; }
+  .daily-size .ds-opt{ border-radius:999px; padding:4px 9px; font-size:12px; font-weight:800; color:#fff; white-space:nowrap; cursor:pointer; }
+  .daily-size .ds-opt.on{ background:#fff; color:var(--amber-text, #8a5a00); }
   .daily-sub{
     position:relative; z-index:1; font-size:12px; color:var(--ink-soft); text-align:center;
     margin: 4px 0 16px; line-height:1.4;
@@ -160,7 +159,10 @@
   .treasure-hint{ font-size:12px; color:var(--ink-soft); margin-left:2px; }
   .treasure-legend{ font-size:12px; color:var(--charcoal); line-height:1.6; padding:6px 2px 8px; border-bottom:1px solid var(--paper-line); margin-bottom:4px; }
   .daily-sub{ display:none !important; }
-  #screen-home .super-score{ margin: 10px 0 12px; }
+  #screen-home .super-score{ margin: 10px 0 12px; display:flex; justify-content:space-between; align-items:baseline; font-size:17px;
+    background:#fff; border-radius:12px; padding:7px 14px; box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); }
+  .super-score .ss-small{ font-size:12px; color:var(--ink-soft); font-weight:700; }
+  .super-score .ss-today{ font-size:14px; color:var(--ink); }
   .bonus-row{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:14px; }
   .bonus-btn{ border:none; background:#fff; border-radius:12px; padding:7px 4px 6px; cursor:pointer; font-family:'Nunito',sans-serif; color:var(--ink);
     box-shadow: inset 0 0 0 1px rgba(31,58,95,0.08); display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center; }
@@ -458,14 +460,12 @@
       </div>
       <button class="cat-btn daily" id="daily-btn">
         <span id="txt-daily-btn">🎲 Tages-Herausforderung</span>
-        <span class="cat-right"><span class="cat-progress" id="txt-daily-badge">20 Vokabeln</span></span>
+        <span class="cat-right daily-size" id="daily-size" role="radiogroup">
+          <span class="ds-opt" role="radio" data-size="20">20 · 1⭐</span><span class="ds-opt" role="radio" data-size="40">40 · 2⭐</span>
+        </span>
       </button>
-      <div class="daily-size" id="daily-size">
-        <button data-size="20">20 · 1 ⭐</button>
-        <button data-size="40">40 · 2 ⭐</button>
-      </div>
       <p class="daily-sub" id="txt-daily-sub">Meist Vokabeln, die noch wackeln – dazu ein paar sichere zur Auffrischung. Üben, bis alle 20 auf Grün stehen!</p>
-      <p class="super-score" id="super-score-line"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span> <span class="treasure-hint">▾</span><span id="super-score-date" class="hidden"></span></p>
+      <p class="super-score" id="super-score-line"><span class="ss-total"><span id="txt-super-label">⭐</span> <span id="super-score-num">0</span> <span class="ss-small" id="txt-ss-total">gesamt</span></span><span class="ss-today"><span id="super-today">heute 0/5</span> <span class="treasure-hint">▾</span></span><span id="super-score-date" class="hidden"></span></p>
       <div id="super-score-history" class="super-history hidden"></div>
       <div class="bonus-row" id="bonus-row"></div>
       <div class="direction-box">
@@ -2279,6 +2279,8 @@ const STRINGS = {
     bonusTitle: "Weitere Aufgaben",
     treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · Sonder-Aufgaben = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
     historyConverted: "umgerechnet",
+    ssTotal: "gesamt",
+    ssToday: (n,c)=>`heute ${n}/${c} ⭐`,
     bonusPoints: "+2 ⭐",
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
     bonusDoneToday: "✓ heute geschafft",
@@ -2395,6 +2397,8 @@ const STRINGS = {
     bonusTitle: "More challenges",
     treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · special challenges = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
     historyConverted: "converted",
+    ssTotal: "total",
+    ssToday: (n,c)=>`today ${n}/${c} ⭐`,
     bonusPoints: "+2 ⭐",
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
     bonusDoneToday: "✓ done today",
@@ -3301,6 +3305,8 @@ function renderHome(){
 
   loadScoreData().then(data=>{
     document.getElementById("super-score-num").textContent = data.superScore||0;
+    document.getElementById("txt-ss-total").textContent = t("ssTotal");
+    document.getElementById("super-today").textContent = t("ssToday", (data.dailyPoints||{})[getTodayKey()]||0, DAILY_POINT_CAP);
     const dates = Object.keys(data.dailyPoints||{}).sort();
     const dateEl = document.getElementById("super-score-date");
     if(dates.length){
@@ -3593,7 +3599,9 @@ function renderSelect(){
 const RELEASE_NOTES = [
   { date: "2026-12-23", title: "Kürzere Wackel-Runde", items: [
     "Wackel-Wörter: höchstens 15 statt 20 Wörter pro Runde.",
-    "Die Symbole 💎 🏆 🔥 auf den Sonder-Aufgaben sind weg – es gibt ja nur noch Superpunkte." ]},
+    "Die Symbole 💎 🏆 🔥 auf den Sonder-Aufgaben sind weg – es gibt ja nur noch Superpunkte.",
+    "Die Auswahl 20 oder 40 Wörter sitzt jetzt direkt im Knopf der Tages-Herausforderung.",
+    "Superpunkte-Zeile größer: links der Gesamtstand, rechts die Punkte von heute." ]},
   { date: "2026-12-23", title: "Alles wieder Superpunkte", items: [
     "Diamanten, Pokale, Flammen und Fleiß-Münzen gibt es nicht mehr – alles zählt als ⭐ Superpunkte.",
     "Tages-Herausforderung: 20 Wörter = 1 ⭐, 40 Wörter = 2 ⭐. Sonder-Aufgaben: je 2 ⭐, einmal pro Tag. Höchstens 5 ⭐ pro Tag.",
@@ -3911,10 +3919,12 @@ const DAILY_SIZE_KEY = "vokabel-daily-size-v1";
 let dailySize = 20;
 try{ if(localStorage.getItem(DAILY_SIZE_KEY) === "40") dailySize = 40; }catch(e){}
 function renderDailySize(){
-  document.getElementById("txt-daily-badge").textContent = t("dailyBadgeN", dailySize, dailySize === 40 ? 2 : 1);
-  document.querySelectorAll("#daily-size button").forEach(b=>{
-    b.classList.toggle("on", Number(b.dataset.size) === dailySize);
-    b.onclick = ()=>{ dailySize = Number(b.dataset.size); try{ localStorage.setItem(DAILY_SIZE_KEY, String(dailySize)); }catch(e){} renderDailySize(); };
+  // Auswahl sitzt im großen Knopf: Tippen auf 20/40 wählt nur aus und startet keine Runde
+  document.querySelectorAll("#daily-size .ds-opt").forEach(b=>{
+    const on = Number(b.dataset.size) === dailySize;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+    b.onclick = (e)=>{ e.stopPropagation(); dailySize = Number(b.dataset.size); try{ localStorage.setItem(DAILY_SIZE_KEY, String(dailySize)); }catch(e){} renderDailySize(); };
   });
 }
 
