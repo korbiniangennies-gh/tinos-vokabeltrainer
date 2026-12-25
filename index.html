@@ -3217,8 +3217,15 @@ function checkGermanAnswer(input, w){
   const variants = [...new Set(accepted.concat(accepted.map(stripFillers)))];
   let res = checkAnswer(foldGerman(input), variants);
   if(res.status !== "correct" && res.status !== "empty") res = checkAnswer(stripFillers(foldGerman(input)), variants);
-  // sehr großzügig: kleine Tippfehler zählen rückwärts als richtig
-  if(res.status === "close") return {status:"correct"};
+  // großzügig: kleine Tippfehler zählen rückwärts als richtig – aber nicht, wenn das
+  // Getippte selbst ein anderes Wort aus der Liste ist ("Ort" statt "Wort"), und bei
+  // kurzen Wörtern (bis 4 Buchstaben) nur als "fast richtig".
+  if(res.status === "close"){
+    const typedFold = stripFillers(foldGerman(input));
+    if(isOtherGermanWord(typedFold, accepted)) return {status:"wrong"};
+    const shortest = Math.min(...variants.map(a=>a.length));
+    return shortest <= 4 ? {status:"close"} : {status:"correct"};
+  }
   if(res.status === "correct" || res.status === "empty") return res;
   // Sätze mit Alternativen ("Woher kommst du/kommt ihr/kommen Sie?"): eine der Lesarten genügt,
   // d.h. die getippten Wörter kommen der Reihe nach im Satz vor und der Satzanfang stimmt.
@@ -3233,6 +3240,15 @@ function checkGermanAnswer(input, w){
     if(i === typed.length) return {status:"correct"};
   }
   return res;
+}
+// Alle deutschen Antworten der Liste (gefaltet), um echte andere Wörter von Tippfehlern zu unterscheiden
+let allGermanFolded = null;
+function isOtherGermanWord(typedFold, acceptedFolded){
+  if(!allGermanFolded){
+    allGermanFolded = new Set();
+    VOCAB.forEach(v=> germanAnswers(v).forEach(a=>{ const f = foldGerman(a); allGermanFolded.add(f); allGermanFolded.add(stripFillers(f)); }));
+  }
+  return allGermanFolded.has(typedFold) && !acceptedFolded.some(a=> a === typedFold || stripFillers(a) === typedFold);
 }
 // rückwärts: gleiche englische Vokabel mit anderer deutscher Bedeutung (z.B. "year")
 function sameMeaningMatchReverse(w, input){
@@ -3597,6 +3613,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-25", title: "Genauere Bewertung bei EN → DE", items: [
+    "Ein anderes Wort aus der Liste zählt nicht mehr als Tippfehler (z. B. „Ort“ bei word = Wort).",
+    "Bei kurzen Wörtern (bis 4 Buchstaben) ist ein Tippfehler nur noch „fast richtig“." ]},
   { date: "2026-12-23", title: "Kürzere Wackel-Runde", items: [
     "Wackel-Wörter: höchstens 15 statt 20 Wörter pro Runde.",
     "Die Symbole 💎 🏆 🔥 auf den Sonder-Aufgaben sind weg – es gibt ja nur noch Superpunkte.",
