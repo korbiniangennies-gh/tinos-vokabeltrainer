@@ -553,13 +553,13 @@
             <h4>🎲 Tages-Herausforderung und ⭐ Superpunkte</h4>
             <p>20 Wörter: zuerst fällige Wörter mit Fehlern, dann übrige fällige, dann neue. Gekonnte Wörter kommen erst nach 90 Tagen wieder. Falsche Wörter werden hinten angehängt, bis jedes einmal richtig war.</p>
             <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
-            <h4>Sonder-Aufgaben (je 2 ⭐)</h4>
+            <h4>Sonder-Aufgaben</h4>
             <ul>
-              <li>Wackel-Wörter: schon geübte Wörter, die noch auf Phase 1 oder 2 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder erst einmal richtig. Phase 1 kommt zuerst (10 bis 15 Wörter, ab 10 Wackel-Wörtern freigeschaltet).</li>
+              <li>Wackel-Wörter: schon geübte Wörter, die noch auf Phase 1 oder 2 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder erst einmal richtig. Phase 1 kommt zuerst. 15 bis 20 Wörter, ab 15 Wackel-Wörtern freigeschaltet. Bringt 3 ⭐.</li>
               <li>Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
               <li>Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
-            <p>Jede Sonder-Aufgabe bringt 2 Superpunkte, einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
+            <p>Wackel-Wörter bringen 3 Superpunkte, Neuestes Kapitel und Profi-Runde je 2 – jede Aufgabe einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
             <h4>📚 Lernstoff wählen</h4>
             <ul>
               <li>Aktiv: alle Wörter des Kapitels, auch neue.</li>
@@ -2277,7 +2277,7 @@ const STRINGS = {
     rnLabel: "Neuigkeiten",
     guideLabel: "Anleitung",
     bonusTitle: "Weitere Aufgaben",
-    treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · Sonder-Aufgaben = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
+    treasureLegend: "So gibt es Superpunkte: 🎲 20 Wörter = 1 ⭐ · 40 Wörter = 2 ⭐ · Wackel-Wörter = 3 ⭐ · Neuestes Kapitel und Profi-Runde = je 2 ⭐ (einmal pro Tag) · höchstens 5 ⭐ pro Tag",
     historyConverted: "umgerechnet",
     ssTotal: "gesamt",
     ssToday: (n,c)=>`heute ${n}/${c} ⭐`,
@@ -2285,7 +2285,7 @@ const STRINGS = {
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
     bonusDoneToday: "✓ heute geschafft",
     bonusWords: (n)=>`${n} Wörter`,
-    bonusLockedWobble: (n)=>`ab 10 Wackel-Wörtern (jetzt ${n})`,
+    bonusLockedWobble: (n)=>`ab 15 Wackel-Wörtern (jetzt ${n})`,
     bonusLockedNewest: "kein aktives Kapitel",
     newestPlus: (n)=>` + ${n} davor`,
     bonusLockedPro: "erst ab 20 geübten Wörtern",
@@ -2395,7 +2395,7 @@ const STRINGS = {
     rnLabel: "What's new",
     guideLabel: "How it works",
     bonusTitle: "More challenges",
-    treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · special challenges = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
+    treasureLegend: "How to earn super points: 🎲 20 words = 1 ⭐ · 40 words = 2 ⭐ · shaky words = 3 ⭐ · newest chapter and pro round = 2 ⭐ each (once a day) · max. 5 ⭐ a day",
     historyConverted: "converted",
     ssTotal: "total",
     ssToday: (n,c)=>`today ${n}/${c} ⭐`,
@@ -2403,7 +2403,7 @@ const STRINGS = {
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
     bonusDoneToday: "✓ done today",
     bonusWords: (n)=>`${n} words`,
-    bonusLockedWobble: (n)=>`from 10 shaky words (now ${n})`,
+    bonusLockedWobble: (n)=>`from 15 shaky words (now ${n})`,
     bonusLockedNewest: "no active chapter",
     newestPlus: (n)=>` + ${n} before`,
     bonusLockedPro: "from 20 practised words",
@@ -3615,7 +3615,7 @@ function renderSelect(){
 const RELEASE_NOTES = [
   { date: "2026-12-28", title: "Wackel-Wörter neu", items: [
     "Wackel-Wörter sind jetzt alle geübten Wörter auf Phase 1 oder 2 (Phase 1 zuerst).",
-    "Die Aufgabe gibt es ab 10 Wackel-Wörtern (vorher 5), eine Runde hat 10 bis 15 Wörter." ]},
+    "Die Aufgabe gibt es ab 15 Wackel-Wörtern, eine Runde hat 15 bis 20 Wörter und bringt 3 ⭐." ]},
   { date: "2026-12-25", title: "Genauere Bewertung bei EN → DE", items: [
     "Ein anderes Wort aus der Liste zählt nicht mehr als Tippfehler (z. B. „Ort“ bei word = Wort).",
     "Bei kurzen Wörtern (bis 4 Buchstaben) ist ein Tippfehler nur noch „fast richtig“." ]},
@@ -3797,7 +3797,7 @@ const BONUS_TYPES = [
   {key:"pro",    emoji:"🔥"},
 ];
 const BONUS_MAX = 20;
-const WOBBLE_MAX = 15; // Wackel-Wörter sind schwerer -> kleinere Runde
+const WOBBLE_MAX = 20;
 let bonusCache = null;
 async function loadBonusData(){
   if(bonusCache) return bonusCache;
@@ -3825,7 +3825,7 @@ function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "ne
 
 // Wackel-Wörter: schon geübt, aber noch auf Phase 1 oder 2 – Phase 1 zuerst,
 // dann die am längsten fälligen und die mit den meisten Fehlern
-const WOBBLE_MIN = 10;
+const WOBBLE_MIN = 15;
 function wobbleWords(){
   return uniqueWords(playPool())
     .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 2)
@@ -3899,7 +3899,7 @@ async function renderBonusRow(){
     btn.dataset.bonus = b.key;
     btn.innerHTML = `<span class="b-name"></span><span class="b-info"></span>`;
     btn.querySelector(".b-name").textContent = bonusName(b.key);
-    btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info + (st.ok ? " · " + t("bonusPoints") : "");
+    btn.querySelector(".b-info").textContent = done ? t("bonusDoneToday") : st.info + (st.ok ? " · +" + bonusPointsFor(b.key) + " ⭐" : "");
     btn.onclick = ()=>{ if(st.ok) startBonusSession(b.key, done); };
     row.appendChild(btn);
   });
@@ -3919,6 +3919,9 @@ function startBonusSession(key, doneAlready){
   renderQuestion();
 }
 const BONUS_POINTS = 2;
+// Punkte je Sonder-Aufgabe (Wackel-Wörter sind die schwerste)
+const BONUS_POINTS_BY = {wobble:3, newest:2, pro:2};
+function bonusPointsFor(key){ return BONUS_POINTS_BY[key] || BONUS_POINTS; }
 async function markBonusCompleted(key){
   const data = await loadBonusData();
   if(bonusDoneToday(data, key)) return {first:false};
@@ -4257,7 +4260,7 @@ async function finishSession(){
       const res = await markBonusCompleted(bt.key);
       if(!res.first){ document.getElementById("summary-sub").textContent += t("bonusAlready"); return; }
     }
-    const { earned, capped, data, pointsToday, gained } = await markRoundCompleted(bt ? BONUS_POINTS : session.points);
+    const { earned, capped, data, pointsToday, gained } = await markRoundCompleted(bt ? bonusPointsFor(bt.key) : session.points);
     if(earned){
       document.getElementById("summary-sub").textContent += t("dailyPointEarned", pointsToday, DAILY_POINT_CAP, data.superScore, gained);
     } else if(capped){
