@@ -555,7 +555,7 @@
             <p>Wählbar sind 20 oder 40 Wörter. Eine geschaffte 20er-Runde bringt 1 Superpunkt, eine 40er-Runde 2 – höchstens 5 pro Tag. An Tagen ganz ohne Runde wird ein Superpunkt abgezogen. Antippen der Superpunkte zeigt die Historie.</p>
             <h4>Sonder-Aufgaben (je 2 ⭐)</h4>
             <ul>
-              <li>Wackel-Wörter: schon geübte Wörter, die gerade auf Phase 1 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder noch nie richtig (höchstens 15, ab 5 Wörtern).</li>
+              <li>Wackel-Wörter: schon geübte Wörter, die noch auf Phase 1 oder 2 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder erst einmal richtig. Phase 1 kommt zuerst (10 bis 15 Wörter, ab 10 Wackel-Wörtern freigeschaltet).</li>
               <li>Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
               <li>Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
@@ -2285,7 +2285,7 @@ const STRINGS = {
     bonusWobble: "Wackel-Wörter", bonusNewest: "Neuestes Kapitel", bonusPro: "Profi-Runde",
     bonusDoneToday: "✓ heute geschafft",
     bonusWords: (n)=>`${n} Wörter`,
-    bonusLockedWobble: (n)=>`ab 5 Wackel-Wörtern (jetzt ${n})`,
+    bonusLockedWobble: (n)=>`ab 10 Wackel-Wörtern (jetzt ${n})`,
     bonusLockedNewest: "kein aktives Kapitel",
     newestPlus: (n)=>` + ${n} davor`,
     bonusLockedPro: "erst ab 20 geübten Wörtern",
@@ -2403,7 +2403,7 @@ const STRINGS = {
     bonusWobble: "Shaky words", bonusNewest: "Newest chapter", bonusPro: "Pro round",
     bonusDoneToday: "✓ done today",
     bonusWords: (n)=>`${n} words`,
-    bonusLockedWobble: (n)=>`from 5 shaky words (now ${n})`,
+    bonusLockedWobble: (n)=>`from 10 shaky words (now ${n})`,
     bonusLockedNewest: "no active chapter",
     newestPlus: (n)=>` + ${n} before`,
     bonusLockedPro: "from 20 practised words",
@@ -3613,6 +3613,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-28", title: "Wackel-Wörter neu", items: [
+    "Wackel-Wörter sind jetzt alle geübten Wörter auf Phase 1 oder 2 (Phase 1 zuerst).",
+    "Die Aufgabe gibt es ab 10 Wackel-Wörtern (vorher 5), eine Runde hat 10 bis 15 Wörter." ]},
   { date: "2026-12-25", title: "Genauere Bewertung bei EN → DE", items: [
     "Ein anderes Wort aus der Liste zählt nicht mehr als Tippfehler (z. B. „Ort“ bei word = Wort).",
     "Bei kurzen Wörtern (bis 4 Buchstaben) ist ein Tippfehler nur noch „fast richtig“." ]},
@@ -3820,11 +3823,14 @@ async function saveBonusData(data){
 function bonusDoneToday(data, key){ return (data.days[getTodayKey()]||[]).includes(key); }
 function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "newest" ? "bonusNewest" : "bonusPro"); }
 
-// Wackel-Wörter: schon geübt, aber (wieder) auf Phase 1 – die am längsten wackligen zuerst
+// Wackel-Wörter: schon geübt, aber noch auf Phase 1 oder 2 – Phase 1 zuerst,
+// dann die am längsten fälligen und die mit den meisten Fehlern
+const WOBBLE_MIN = 10;
 function wobbleWords(){
   return uniqueWords(playPool())
-    .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 1)
-    .sort((a,b)=> String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""))
+    .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 2)
+    .sort((a,b)=> (getStat(a.id).phase - getStat(b.id).phase)
+                  || String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""))
                   || ((getStat(b.id).mistakeCount||0) - (getStat(a.id).mistakeCount||0)));
 }
 // Neuestes Kapitel: das letzte aktive Kapitel in Buch-Reihenfolge
@@ -3868,7 +3874,7 @@ function proWords(){ return shuffle(uniqueWords(playPool()).filter(w=> isStarted
 function bonusState(key){
   if(key === "wobble"){
     const n = wobbleWords().length;
-    return n >= 5 ? {ok:true, info:t("bonusWords", Math.min(n, WOBBLE_MAX))} : {ok:false, info:t("bonusLockedWobble", n)};
+    return n >= WOBBLE_MIN ? {ok:true, info:t("bonusWords", Math.min(n, WOBBLE_MAX))} : {ok:false, info:t("bonusLockedWobble", n)};
   }
   if(key === "newest"){
     const sec = newestSection();
