@@ -557,7 +557,7 @@
             <ul>
               <li>Wackel-Wörter: schon geübte Wörter, die noch auf Phase 1 oder 2 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder erst einmal richtig. Phase 1 kommt zuerst. 15 bis 20 Wörter, ab 15 Wackel-Wörtern freigeschaltet. Bringt 3 ⭐.</li>
               <li>Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
-              <li>Profi-Runde: 20 geübte Wörter, gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
+              <li>Profi-Runde: 20 geübte, noch nicht gekonnte Wörter (die mit den meisten Fehlern zuerst), gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
             </ul>
             <p>Wackel-Wörter bringen 3 Superpunkte, Neuestes Kapitel und Profi-Runde je 2 – jede Aufgabe einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
             <h4>📚 Lernstoff wählen</h4>
@@ -2882,16 +2882,16 @@ function buildDailySelection(excludeIds, count){
   const pool = all.filter(w=>!excludeIds.has(w.id));
   const usePool = pool.length >= N ? pool : all; // Sicherheitsnetz, falls zu wenig übrig bleibt
 
-  const reinforce = shuffle(usePool.filter(w=>isMasteredDue(w.id))).sort(byDue).slice(0, reinforceMax);
+  const reinforce = weightedShuffle(usePool.filter(w=>isMasteredDue(w.id))).sort(byDue).slice(0, reinforceMax);
   const used = new Set(reinforce.map(w=>w.id));
   const rest = usePool.filter(w=>!used.has(w.id) && !isMastered(w.id));
   const hasMistakes = w=> (getStat(w.id).mistakeCount||0) > 0;
 
-  const dueShaky   = shuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && hasMistakes(w))).sort(byDueThenPhase);
-  const dueOther   = shuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && !hasMistakes(w))).sort(byDue);
-  const fresh      = rest.filter(w=> !isStarted(w.id)); // Buch-Reihenfolge
-  const notDueYet  = shuffle(rest.filter(w=> isStarted(w.id) && !isDue(w.id))).sort(byDue);
-  const masteredLater = shuffle(usePool.filter(w=> !used.has(w.id) && isMastered(w.id))).sort(byDue);
+  const dueShaky   = weightedShuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && hasMistakes(w))).sort(byDueThenPhase);
+  const dueOther   = weightedShuffle(rest.filter(w=> isStarted(w.id) && isDue(w.id) && !hasMistakes(w))).sort(byDue);
+  const fresh      = weightedShuffle(rest.filter(w=> !isStarted(w.id))); // neuere Units etwas bevorzugt
+  const notDueYet  = weightedShuffle(rest.filter(w=> isStarted(w.id) && !isDue(w.id))).sort(byDue);
+  const masteredLater = weightedShuffle(usePool.filter(w=> !used.has(w.id) && isMastered(w.id))).sort(byDue);
 
   let combined = reinforce.slice();
   for(const group of [dueShaky, dueOther, fresh, notDueYet, masteredLater]){
@@ -3613,6 +3613,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-28", title: "Profi-Runde schwerer", items: [
+    "Die Profi-Runde fragt nur noch geübte, aber noch nicht gekonnte Wörter ab – die mit den meisten Fehlern zuerst. Gekonnte Wörter kommen nur dazu, wenn es sonst keine 20 sind.",
+    "Beim Üben, in der Tages-Herausforderung und in den Sonder-Aufgaben kommen Wörter aus neueren Units etwas häufiger und früher dran (bis zu 3× so wahrscheinlich). Der Test bleibt rein zufällig." ]},
   { date: "2026-12-28", title: "Wackel-Wörter neu", items: [
     "Wackel-Wörter sind jetzt alle geübten Wörter auf Phase 1 oder 2 (Phase 1 zuerst).",
     "Die Aufgabe gibt es ab 15 Wackel-Wörtern, eine Runde hat 15 bis 20 Wörter und bringt 3 ⭐." ]},
@@ -3758,6 +3761,18 @@ function openWordList(unit, sec){
 function closeWordList(){ document.getElementById("word-list-overlay").classList.add("hidden"); }
 
 /* ---------------- Quiz Screen ---------------- */
+// Gewichtetes Mischen: Wörter weiter hinten im Buch (neuere Units) landen mit etwas
+// höherer Wahrscheinlichkeit weiter vorne – das neueste bis zu 3× so wahrscheinlich.
+const NEWER_BIAS = 2;
+let VOCAB_POS = null;
+function weightedShuffle(arr){
+  if(arr.length < 2) return arr.slice();
+  if(!VOCAB_POS){ VOCAB_POS = {}; VOCAB.forEach((w,i)=>{ VOCAB_POS[w.id] = i; }); }
+  const pos = arr.map(w=> VOCAB_POS[w.id] || 0);
+  const min = Math.min(...pos), span = (Math.max(...pos) - min) || 1;
+  return arr.map((w,i)=>({w, k: Math.pow(Math.random(), 1 / (1 + NEWER_BIAS * (pos[i]-min)/span))}))
+    .sort((a,b)=> b.k - a.k).map(x=>x.w);
+}
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -3778,8 +3793,8 @@ function startSession(catKey, wordsOverride){
   currentCatKey = catKey;
   let pool = wordsOverride || wordsForKey(catKey);
   if(!pool.length){ renderHome(); show(screenHome); return; }
-  // Wörter, die noch nicht "gekonnt" sind, zuerst / öfter drankommen
-  pool = shuffle(pool);
+  // gemischt, neuere Units kommen etwas häufiger früh dran
+  pool = weightedShuffle(pool);
   session = { words: pool, index:0, correctCount:0, closeCount:0, wrongCount:0, shownCount:0, mistakes:[], revealedIds:new Set(), mode:"normal", remainingIds:null, dailyTotal:0 };
   show(screenQuiz);
   renderQuestion();
@@ -3827,8 +3842,8 @@ function bonusName(key){ return t(key === "wobble" ? "bonusWobble" : key === "ne
 // dann die am längsten fälligen und die mit den meisten Fehlern
 const WOBBLE_MIN = 15;
 function wobbleWords(){
-  return uniqueWords(playPool())
-    .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 2)
+  return weightedShuffle(uniqueWords(playPool())
+    .filter(w=> isStarted(w.id) && getStat(w.id).phase <= 2))
     .sort((a,b)=> (getStat(a.id).phase - getStat(b.id).phase)
                   || String(getStat(a.id).dueDate||"").localeCompare(String(getStat(b.id).dueDate||""))
                   || ((getStat(b.id).mistakeCount||0) - (getStat(a.id).mistakeCount||0)));
@@ -3869,7 +3884,15 @@ function newestWords(){
   return shuffle(words).sort((a,b)=> (isMastered(a.id)?1:0) - (isMastered(b.id)?1:0) || rank(a) - rank(b) || getStat(a.id).phase - getStat(b.id).phase);
 }
 // Profi-Runde: schon geübte Wörter, zufällig
-function proWords(){ return shuffle(uniqueWords(playPool()).filter(w=> isStarted(w.id))); }
+// Profi-Runde: geübte, aber noch nicht gekonnte Wörter (Phase 1–5), die mit den meisten
+// Fehlern zuerst; reicht das nicht für 20, wird mit gekonnten Wörtern aufgefüllt
+function proWords(){
+  const started = uniqueWords(playPool()).filter(w=> isStarted(w.id));
+  const open = weightedShuffle(started.filter(w=> !isMastered(w.id)))
+    .sort((a,b)=> (getStat(b.id).mistakeCount||0) - (getStat(a.id).mistakeCount||0) || getStat(a.id).phase - getStat(b.id).phase);
+  const done = weightedShuffle(started.filter(w=> isMastered(w.id)));
+  return shuffle(open.concat(done).slice(0, BONUS_MAX));
+}
 
 function bonusState(key){
   if(key === "wobble"){
