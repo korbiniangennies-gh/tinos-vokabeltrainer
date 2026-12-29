@@ -568,7 +568,7 @@
             </ul>
             <p>„Kapitel einzeln wählen“ stellt einzelne Stationen ein. 📋 zeigt die Wörter eines Kapitels mit ihrer Phase.</p>
             <h4>🔀 Abfrage-Richtung</h4>
-            <p>DE → EN ist der Standard. EN → DE und Gemischt werden getrennt gespeichert und ändern die Phasen für DE → EN nicht. Deutsche Antworten werden großzügig bewertet.</p>
+            <p>DE → EN ist der Standard. EN → DE und Gemischt werden getrennt gespeichert und ändern die Phasen für DE → EN nicht. Deutsche Antworten werden großzügig bewertet: Artikel, „sich“ und „zu“ dürfen fehlen, eine Bedeutung reicht, 1 falscher Buchstabe zählt ab 5 Buchstaben als richtig – mehr Fehler sind „fast richtig“.</p>
             <h4>📝 Test</h4>
             <p>10, 20, 30 oder alle Wörter, Kapitel frei wählbar. Jedes Wort kommt einmal, ohne Rückmeldung. Am Ende gibt es Note, Fehlerliste und „Fehler üben“. Die Antworten zählen für die Phasen.</p>
             <h4>💾 Lernstand</h4>
@@ -3217,14 +3217,16 @@ function checkGermanAnswer(input, w){
   const variants = [...new Set(accepted.concat(accepted.map(stripFillers)))];
   let res = checkAnswer(foldGerman(input), variants);
   if(res.status !== "correct" && res.status !== "empty") res = checkAnswer(stripFillers(foldGerman(input)), variants);
-  // großzügig: kleine Tippfehler zählen rückwärts als richtig – aber nicht, wenn das
-  // Getippte selbst ein anderes Wort aus der Liste ist ("Ort" statt "Wort"), und bei
-  // kurzen Wörtern (bis 4 Buchstaben) nur als "fast richtig".
+  // Tippfehler rückwärts: 1 falscher Buchstabe zählt ab 5 Buchstaben als richtig,
+  // sonst (kurze Wörter oder 2 Fehler) nur als "fast richtig". Ist das Getippte selbst
+  // ein anderes Wort aus der Liste ("Ort" statt "Wort"), ist es falsch.
   if(res.status === "close"){
     const typedFold = stripFillers(foldGerman(input));
     if(isOtherGermanWord(typedFold, accepted)) return {status:"wrong"};
+    const tries = [normalize(foldGerman(input)), normalize(typedFold)];
+    const dist = Math.min(...variants.flatMap(a=> tries.map(x=> levenshtein(x, normalize(a)))));
     const shortest = Math.min(...variants.map(a=>a.length));
-    return shortest <= 4 ? {status:"close"} : {status:"correct"};
+    return (dist <= 1 && shortest >= 5) ? {status:"correct"} : {status:"close"};
   }
   if(res.status === "correct" || res.status === "empty") return res;
   // Sätze mit Alternativen ("Woher kommst du/kommt ihr/kommen Sie?"): eine der Lesarten genügt,
@@ -3613,6 +3615,8 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-29", title: "Etwas strenger bei EN → DE", items: [
+    "Nur noch 1 falscher Buchstabe zählt als richtig (ab 5 Buchstaben). 2 falsche Buchstaben oder ein Fehler in kurzen Wörtern sind „fast richtig“: Phase bleibt, das Wort kommt gleich nochmal." ]},
   { date: "2026-12-28", title: "Profi-Runde schwerer", items: [
     "Die Profi-Runde fragt nur noch geübte, aber noch nicht gekonnte Wörter ab – die mit den meisten Fehlern zuerst. Gekonnte Wörter kommen nur dazu, wenn es sonst keine 20 sind.",
     "Beim Üben, in der Tages-Herausforderung und in den Sonder-Aufgaben kommen Wörter aus neueren Units etwas häufiger und früher dran (bis zu 3× so wahrscheinlich). Der Test bleibt rein zufällig." ]},
