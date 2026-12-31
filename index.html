@@ -557,7 +557,7 @@
             <ul>
               <li>Wackel-Wörter: schon geübte Wörter, die noch auf Phase 1 oder 2 stehen – also zuletzt falsch, „Ich weiß es nicht“ oder erst einmal richtig. Phase 1 kommt zuerst. 15 bis 20 Wörter, ab 15 Wackel-Wörtern freigeschaltet. Bringt 3 ⭐.</li>
               <li>Neuestes Kapitel: Wörter aus dem letzten aktiven Kapitel. Sind dort fast alle Wörter gekonnt, kommen die 1–2 Kapitel davor dazu.</li>
-              <li>Profi-Runde: 20 geübte, noch nicht gekonnte Wörter (die mit den meisten Fehlern zuerst), gemischte Richtung, ohne „Ich weiß es nicht“, Tippfehler zählen als falsch.</li>
+              <li>Profi-Runde: 20 geübte, noch nicht gekonnte Wörter (die mit den meisten Fehlern zuerst), gemischte Richtung, Tippfehler und „Ich weiß es nicht“ zählen als falsch.</li>
             </ul>
             <p>Wackel-Wörter bringen 3 Superpunkte, Neuestes Kapitel und Profi-Runde je 2 – jede Aufgabe einmal pro Tag. Insgesamt gibt es höchstens 5 Superpunkte pro Tag.</p>
             <h4>📚 Lernstoff wählen</h4>
@@ -2289,7 +2289,7 @@ const STRINGS = {
     bonusLockedNewest: "kein aktives Kapitel",
     newestPlus: (n)=>` + ${n} davor`,
     bonusLockedPro: "erst ab 20 geübten Wörtern",
-    bonusInfoPro: "gemischt, ohne Hilfe",
+    bonusInfoPro: "gemischt, streng",
     bonusConfirmAgain: "Diese Sonder-Aufgabe hast du heute schon geschafft. Nochmal üben – ohne weitere Superpunkte?",
     bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} erhalten! Gesamt: ${total}`,
     bonusAlready: " · diese Sonder-Aufgabe hat heute schon Superpunkte gebracht",
@@ -2407,7 +2407,7 @@ const STRINGS = {
     bonusLockedNewest: "no active chapter",
     newestPlus: (n)=>` + ${n} before`,
     bonusLockedPro: "from 20 practised words",
-    bonusInfoPro: "mixed, no help",
+    bonusInfoPro: "mixed, strict",
     bonusConfirmAgain: "You already did this challenge today. Practise again – without more super points?",
     bonusEarned: (name, emoji, total)=>` · ${emoji} ${name} earned! Total: ${total}`,
     bonusAlready: " · this challenge already gave super points today",
@@ -3086,7 +3086,8 @@ function normalize(str){
   return str.toLowerCase().trim()
     .replace(/[’‘]/g,"'")
     .replace(/\s+/g," ")
-    .replace(/[.!?]+$/,"");
+    .replace(/[.!?]+$/,"")
+    .replace(/\.\s*/g,"");   // Punkte in Abkürzungen egal: "p.m." = "pm" = "p. m."
 }
 function levenshtein(a,b){
   const m=a.length,n=b.length;
@@ -3615,6 +3616,9 @@ function renderSelect(){
 /* ---------------- Neuigkeiten (Release Notes) ----------------
    Neue Einträge einfach oben ergänzen; angezeigt wird nach Datum, neueste zuerst. */
 const RELEASE_NOTES = [
+  { date: "2026-12-31", title: "Abkürzungen und Profi-Runde", items: [
+    "Punkte in Abkürzungen werden nicht mehr gewertet: „p.m.“, „pm“ und „p. m.“ sind alle richtig.",
+    "Die Profi-Runde hat wieder „Ich weiß es nicht“ – das zählt dort wie eine falsche Antwort." ]},
   { date: "2026-12-29", title: "Etwas strenger bei EN → DE", items: [
     "Nur noch 1 falscher Buchstabe zählt als richtig (ab 5 Buchstaben). 2 falsche Buchstaben oder ein Fehler in kurzen Wörtern sind „fast richtig“: Phase bleibt, das Wort kommt gleich nochmal." ]},
   { date: "2026-12-28", title: "Profi-Runde schwerer", items: [
@@ -3649,7 +3653,7 @@ const RELEASE_NOTES = [
   { date: "2026-12-13", title: "Sonder-Aufgaben", items: [
     "💎 Wackel-Wörter: alle Wörter, die gerade auf Phase 1 stehen (max. 20). Belohnung: Diamant.",
     "🏆 Neuestes Kapitel: Wörter aus dem neuesten aktiven Kapitel. Belohnung: Pokal.",
-    "🔥 Profi-Runde: 20 geübte Wörter gemischt DE↔EN, ohne „Ich weiß es nicht“ und ohne Tippfehler-Toleranz. Belohnung: Flamme.",
+    "🔥 Profi-Runde: 20 geübte Wörter gemischt DE↔EN, ohne Tippfehler-Toleranz. Belohnung: Flamme.",
     "Jede Belohnung gibt es einmal pro Tag, ohne Abzug an Tagen ohne." ]},
   { date: "2026-12-13", title: "Tages-Herausforderung nach Lernphasen", items: [
     "Gekonnte Wörter (Phase 6) kommen erst nach 90 Tagen wieder dran.",
@@ -4048,7 +4052,7 @@ function renderQuestion(){
   checkBtn.textContent = t("checkBtn");
   checkBtn.disabled = false;
   dontknowBtn.disabled = false;
-  dontknowBtn.classList.toggle("hidden", session.bonus === "pro");
+  dontknowBtn.classList.remove("hidden");
   if(session.mode === "daily"){
     const masteredCount = session.dailyTotal - session.remainingIds.size;
     progressFill.style.width = (masteredCount/session.dailyTotal*100)+"%";
